@@ -3,6 +3,9 @@
 using namespace LGF;
 
 void Boar::Move() {
+	//アニメーション変更
+	ChangeAnimation("Walk");
+
 	//炒飯との位置関係
 	LGF::Vector3 differenceCharHan = chaHanPosition_ - position_;//ターゲットと現在位置の差分ベクトル
 	//進む
@@ -19,6 +22,9 @@ void Boar::Attack(Target target) {
 		//進む
 		position_ = LGF::Math::Lerp(tackleStart_,tackleGoal_, tackleTime_ / kTackleTimeMax_);//ベクトル正規化、スピードに合わせ移動
 		attackPoint_ = position_;
+		
+		//アニメーション変更
+		//ChangeAnimation("Attack");
 
 		if (tackleTime_ >= kTackleTimeMax_) {
 			tackleTime_ = 0.0f;
@@ -43,7 +49,7 @@ void Boar::Attack(Target target) {
 		}
 
 		tackleStart_ = position_;
-		tackleGoal_ = position_ + LGF::Math::Normalize(difference) * moveSpeed_ * 10.0f;
+		tackleGoal_ = position_ + LGF::Math::Normalize(difference) * moveSpeed_ * (float)kAttackDistance_;//1秒 * 10歩先進む
 		tackleGoal_.y = 1.0f;
 	}
 }

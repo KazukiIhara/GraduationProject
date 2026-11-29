@@ -80,24 +80,29 @@ void SpawnAnimals::RandomAnimalsClass(int level, std::random_device& device) {
 	//動物の種類
 	std::unique_ptr<BaseAnimal> newAnimal = animalData_[level].animalClass();
 
-	std::uniform_real_distribution<float> distPos(-15.0f, 15.0f);
-	std::uniform_int_distribution<int> distSpawn(0, 2);//召喚場所(0:前、1:左、2:右)
+	std::uniform_real_distribution<float> distBesidePos(-kSpawnBesidePos_, kSpawnBesidePos_);//横幅(左右)
+	std::uniform_real_distribution<float> distPerspectivePos(-kSpawnPerspectivePos_, kSpawnPerspectivePos_);//(前後)
+	std::uniform_int_distribution<int> distSpawn(0, 3);//召喚場所(0:前、1:左、2:右、3:後)
 
 	float positionX = 0.0f;
 	float positionZ = 0.0f;
 	if (distSpawn(device) == 1) {
-		positionX = -15.0f;
-		positionZ = distPos(device);
+		positionX = -kSpawnBesidePos_ + distPerspectivePos(device);
+		positionZ = distBesidePos(device);
 	}
 	else if (distSpawn(device) == 2) {
-		positionX = 15.0f;
-		positionZ = distPos(device);
+		positionX = kSpawnBesidePos_ + distPerspectivePos(device);
+		positionZ = distBesidePos(device);
+	}
+	else if (distSpawn(device) == 3) {
+		positionX = distBesidePos(device);
+		positionZ = -kSpawnBesidePos_ + distPerspectivePos(device);
 	}
 	else {
-		positionX = distPos(device);
-		positionZ = 15.0f;
+		positionX = distBesidePos(device);
+		positionZ = kSpawnBesidePos_ + distPerspectivePos(device);
 	}
 
-	newAnimal->Init(animalData_[level].name ,{ positionX,1.0f,positionZ });
+	newAnimal->Init(animalData_[level].name ,{ positionX,2.0f,positionZ });
 	animals_.push_back(std::move(newAnimal));
 }

@@ -107,6 +107,11 @@ protected:
 	/// </summary>
 	void AttackFinishCommon();
 
+	/// <summary>
+	/// アニメーションの変更
+	/// </summary>
+	/// <param name="afterAnime">変更するアニメーション名</param>
+	void ChangeAnimation(const std::string& afterAnime);
 
 	LGF::Model object_;
 	LGF::ModelAnimator animator_;

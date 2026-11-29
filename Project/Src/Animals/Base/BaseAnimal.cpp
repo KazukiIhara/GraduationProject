@@ -163,6 +163,7 @@ void BaseAnimal::AttackFinishCommon(){
 void BaseAnimal::Dead() {
 	if (rotate_.x >= -1.25f) {
 		rotate_.x -= 1.25f * (float)LGF::System::DeltaTime();
+		animator_.Stop();
 	}
 	deadAnimationTime_ += (float)LGF::System::DeltaTime();
 	
@@ -195,4 +196,11 @@ bool BaseAnimal::IsAttackAreaInTarget(Target target) {
 	}
 
 	return false;
+}
+
+void BaseAnimal::ChangeAnimation(const std::string& afterAnime) {
+	//アニメーションが
+	if (animator_.GetCurrentAnimationName() != afterAnime) {
+		animator_.Play(afterAnime);
+	}
 }

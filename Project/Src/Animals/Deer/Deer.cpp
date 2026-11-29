@@ -13,15 +13,22 @@ void Deer::Move() {
 }
 
 void Deer::Attack(Target target) {
+
 	if (IsAnticipationTime(target, 2.0f) || isAttack_) {
+
+		ChangeAnimation("Attack");//攻撃アニメーション発動
+
 		attackTime_ += (float)System::DeltaTime();
 
-		//攻撃 噛みつく
-		attackPoint_ = position_ + LGF::Math::Normalize(bitePoint_) * moveSpeed_;//一歩前を攻撃
-
-		if (attackTime_ >= KAttackTimeMax_) {
+		if (attackTime_ >= kAttackTimeMax_) {
+			//攻撃終了
 			attackTime_ = 0.0f;
 			AttackFinishCommon();
+			ChangeAnimation("Walk");//歩くアニメーションに戻る
+		}
+		else if (attackTime_ >= 0.5f) {
+			//攻撃 噛みつく
+			attackPoint_ = position_ + LGF::Math::Normalize(bitePoint_) * moveSpeed_;//一歩先を攻撃
 		}
 	}
 	else {

@@ -16,7 +16,7 @@ public:
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(const LGF::Vector3& playerPosition, const LGF::Vector3& charHanPosition);
+	void Update(const LGF::Vector3& playerPosition, const LGF::Vector3& charHanPosition = LGF::Vector3{0,2.0f,0});
 
 	/// <summary>
 	/// 描画処理
@@ -69,6 +69,10 @@ private:
 
 	//デバッグ版処理(任意に敵を召喚できる処理)
 	bool isDebug = false;
+
+	// 召喚する位置
+	const float kSpawnBesidePos_ = 50.0f; //横幅
+	const float kSpawnPerspectivePos_ = 10.0f; //遠近幅
 
 	// -- ↓ 試し　プレイヤーできたら消す --
 

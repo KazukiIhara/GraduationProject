@@ -23,6 +23,8 @@ private:
 	float tackleTime_ = 0.0f;
 	const float kTackleTimeMax_ = 2.0f;
 
+	const uint32_t kAttackDistance_ = 10; //一秒 * 十歩先まで進む
+
 	LGF::Vector3 tackleStart_{};
 	LGF::Vector3 tackleGoal_{};
 

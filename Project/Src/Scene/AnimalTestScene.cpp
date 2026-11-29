@@ -26,7 +26,7 @@ AnimalTestScene::AnimalTestScene(const InitData& init)
 
 void AnimalTestScene::Update() {
 
-	spawnAnimals_->Update();
+	spawnAnimals_->Update({ 0,0,0 }, { 0,0,0 });
 
 	DropFoodManager::GetInstance()->Update();
 
