@@ -6,11 +6,7 @@
 /// </summary>
 class Deer final : public BaseAnimal {
 public:
-	/// <summary>
-	/// 初期化処理
-	/// </summary>
-	/// <param name="spownPos">召喚位置</param>
-	void Init(const LGF::Vector3& spownPos) override;
+
 	/// <summary>
 	/// 移動方法
 	/// </summary>
@@ -23,7 +19,8 @@ public:
 
 private:
 	float attackTime_ = 0.0f;
-	const float KAttackTimeMax_ = 1.0f;
+	const float kAttackTimeMax_ = 1.5f;
+	const float kAttackCollisionTime_ = 0.5f;//攻撃が発動する時間
 
 	LGF::Vector3 bitePoint_{};
 };

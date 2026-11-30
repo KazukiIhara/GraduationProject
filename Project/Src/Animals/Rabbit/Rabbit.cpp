@@ -4,39 +4,6 @@
 
 using namespace LGF;
 
-void Rabbit::Init(const LGF::Vector3& spownPos) {
-	position_ = spownPos;
-	moveSpeed_ = 2.0f;
-	hp_ = 600;
-
-	object_ = LGF::Model{ "../Assets/Models/Rabbit.gltf" };
-	animator = LGF::ModelAnimator(object_);
-	animator.Play("../Assets/Models/Rabbit.gltf");
-
-	LGF::Collision::ColliderOptions bodyOptions{};
-	bodyOptions.tag = "Rabbit_body";
-	//bodyOptions.targetTags = { "","" };
-
-	LGF::Collision::AABB bodyCollisionAABB{
-		position_ + kColliderMin,
-		position_ + kColliderMax
-	};
-
-	bodyColliderHandle_ = CollisionManager::GetInstance()->AddCollider(bodyCollisionAABB, bodyOptions);
-
-	LGF::Collision::ColliderOptions attackAreaOptions{};
-	attackAreaOptions.tag = "Rabbit_attackArea";
-	//attackAreaOptions.targetTags = { "Player" };
-
-	LGF::Collision::AABB attackAreaCollisionAABB{
-		attackPoint_ + kColliderMin,
-		attackPoint_ + kColliderMax,
-	};
-
-	
-	attackAreaColliderHandle_ = CollisionManager::GetInstance()->AddCollider(attackAreaCollisionAABB, attackAreaOptions);
-}
-
 void Rabbit::Move() {
 	jumpDelayTimer_ += (float)LGF::System::DeltaTime();
 	if (jumpDelayTimer_ <= kJumpDelayTimeFinish_) {
@@ -51,6 +18,7 @@ void Rabbit::Move() {
 		halfPoint = position_ + Math::Normalize(differenceCharHan);
 		halfPoint.y = kJumpCurvePointY_;
 		endPoint = position_ + (Math::Normalize(differenceCharHan) * moveSpeed_);
+		animator_.Play("Walk");
 	}
 	jumpTimer_ += (float)LGF::System::DeltaTime();
 
@@ -67,6 +35,8 @@ void Rabbit::Move() {
 	if (jumpTimer_ >= kJumpTimeFinish_) {
 		jumpTimer_ = 0.0f;
 		jumpDelayTimer_ = 0.0f;
+		animator_.Play("Walk");//初期位置に戻す
+		animator_.Stop();//停止
 	}
 }
 
@@ -90,6 +60,7 @@ void Rabbit::Attack(Target target) {
 			halfPoint = position_ + Math::Normalize(difference);
 			halfPoint.y = kJumpCurvePointY_;
 			endPoint = position_ + (Math::Normalize(difference) * moveSpeed_);
+			animator_.Play("Walk");
 		}
 
 		jumpTimer_ += (float)LGF::System::DeltaTime();
@@ -108,6 +79,10 @@ void Rabbit::Attack(Target target) {
 	}
 	else {
 		jumpTimer_ = 0.0f;
-		position_.y = 1.0f;
+		position_.y = 2.0f;
+		if (animator_.IsPlaying()) {
+			animator_.Play("Walk");
+		}
+		animator_.Stop();
 	}
 }
