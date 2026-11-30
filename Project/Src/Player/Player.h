@@ -83,6 +83,12 @@ public:
 	/// <returns></returns>
 	LGF::Vector3 GetRightHandWorldPosition(float cameraPitch = 0.0f) const;
 
+	/// <summary>
+	/// ダッシュ中判定取得
+	/// </summary>
+	/// <returns></returns>
+	bool IsDashing() const { return isDashing_; }
+
 private:
 	// =========================================================
 	// Internal Methods
@@ -101,7 +107,8 @@ private:
 	// =========================================================
 
 	const LGF::Vector3 kInitPosition = {0.0f, 2.0f, -10.0f}; // 初期位置
-	const float kMoveSpeed = 8.0f; // 移動速度
+	const float kMoveSpeed = 8.0f; // 通常移動速度
+	const float kDashSpeed = 14.0f; // ダッシュ移動速度
 	const float kDeadZone = 0.15f; // スティックのデッドゾーン
 
 	const LGF::Vector3 kColliderMin = {-1.0f, -2.0f, -1.0f};
@@ -130,4 +137,6 @@ private:
 	bool isNearChineseRange_ = false; // 中華レンジの範囲内にいるか
 	bool isCookingMode_ = false; // 料理モード中かどうか（移動不可・視点移動不可）
 	bool justEnteredCookingMode_ = false; // 調理モードに入った瞬間の判定
+
+	bool isDashing_ = false; // ダッシュ中フラグ
 };
