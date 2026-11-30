@@ -5,6 +5,7 @@
 #include "HeatSource.h"
 #include "LGF/Math/Vector3.h"
 #include "LGF/Audio.h"
+#include "LGF/VFX/EffectWorld.h"
 
 class Wok;
 
@@ -291,6 +292,18 @@ private:
 	/// </summary>
 	void PlayShakeSE(float intensity);
 
+	// -----------------------------------------------------
+	// エフェクト（VFX / Effekseer）
+	// -----------------------------------------------------
+
+	/// <summary>
+	/// エフェクト（VFX / Effekseer）の初期化・毎フレーム更新・停止・鍋振り単発再生
+	/// </summary>
+	void InitializeVFX();
+	void UpdateVFX(float deltaTime);
+	void StopAllVFX();
+	void PlayShakeVFX(float intensity);
+
 
 	// -----------------------------------------------------
 	// ImGui 分割描画ヘルパー
@@ -331,4 +344,15 @@ private:
 	LGF::Audio stoveSe_;   // ChineseRangeSE.mp3（中華レンジの火炎ループ音）
 	LGF::Audio cookingSe_; // CookingSE.mp3（炒飯の炒めループ音）
 	LGF::Audio shakeSe_;   // nabefuri.mp3（鍋振り単発音）
+
+	// エフェクト（VFX / Effekseer）
+	LGF::VFX::EffectWorld effectWorld_;
+	LGF::VFX::Effect stoveFireEffect_;     // StoveFire.efkefc
+	LGF::VFX::Effect steamEffect_;         // CookingSteam.efkefc
+	LGF::VFX::Effect smokeEffect_;         // CookingSmoke.efkefc
+	LGF::VFX::Effect shakeSparkEffect_;    // WokShakeSpark.efkefc
+	LGF::VFX::EffectHandle stoveFireHandle_{};
+	LGF::VFX::EffectHandle steamHandle_{};
+	LGF::VFX::EffectHandle smokeHandle_{};
+	LGF::VFX::EffectHandle shakeSparkHandle_{};
 };

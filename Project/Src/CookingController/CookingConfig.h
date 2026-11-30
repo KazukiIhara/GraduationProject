@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CookingParameters.h"
 #include <filesystem>
@@ -122,6 +122,17 @@ struct CookingTuningConfig
 	float seStoveVolume = 0.6f;             // 中華レンジ火炎SE基準音量 (ChineseRangeSE.mp3)
 	float seCookingVolume = 0.75f;          // 炒めSE基準音量 (CookingSE.mp3)
 	float seShakeVolume = 0.9f;             // 鍋振りSE基準音量 (nabefuri.mp3)
+
+	// -----------------------------------------------------
+	// 10. エフェクト（VFX / Effekseer）設定
+	// -----------------------------------------------------
+	bool vfxEnabled = true;                 // クッキングVFX再生の有効フラグ
+	float vfxStoveFireScale = 1.0f;         // 中華レンジ火炎エフェクトのスケール (StoveFire.efkefc)
+	float vfxSteamScale = 1.0f;             // 湯気エフェクトのスケール (CookingSteam.efkefc)
+	float vfxSmokeScale = 1.0f;             // 焦げ黒煙エフェクトのスケール (CookingSmoke.efkefc)
+	float vfxShakeSparkScale = 1.0f;        // 鍋振り火花エフェクトのスケール (WokShakeSpark.efkefc)
+	float vfxStoveOffsetY = 2.05f;          // 中華レンジ基準座標から火口までの高さオフセット (m)
+	float vfxWokOffsetY = 0.20f;            // 鍋基準座標から湯気・煙発生位置までの高さオフセット (m)
 
 	// -----------------------------------------------------
 	// 外部ファイル読み書き

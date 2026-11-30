@@ -157,6 +157,15 @@ bool CookingTuningConfig::SaveToFile(const std::filesystem::path& path) const
 	doc.Set("Sound/cookingVolume", seCookingVolume);
 	doc.Set("Sound/shakeVolume", seShakeVolume);
 
+	// 10. エフェクト（VFX / Effekseer）設定
+	doc.Set("VFX/enabled", vfxEnabled);
+	doc.Set("VFX/stoveFireScale", vfxStoveFireScale);
+	doc.Set("VFX/steamScale", vfxSteamScale);
+	doc.Set("VFX/smokeScale", vfxSmokeScale);
+	doc.Set("VFX/shakeSparkScale", vfxShakeSparkScale);
+	doc.Set("VFX/stoveOffsetY", vfxStoveOffsetY);
+	doc.Set("VFX/wokOffsetY", vfxWokOffsetY);
+
 	auto res = doc.Save(path);
 	if (!res.succeeded) {
 		std::filesystem::path altPath = (path.string().rfind("../", 0) == 0)
@@ -287,6 +296,15 @@ bool CookingTuningConfig::LoadFromFile(const std::filesystem::path& path)
 	seStoveVolume = doc.GetOr<float>("Sound/stoveVolume", seStoveVolume);
 	seCookingVolume = doc.GetOr<float>("Sound/cookingVolume", seCookingVolume);
 	seShakeVolume = doc.GetOr<float>("Sound/shakeVolume", seShakeVolume);
+
+	// 10. エフェクト（VFX / Effekseer）設定
+	vfxEnabled = doc.GetOr<bool>("VFX/enabled", vfxEnabled);
+	vfxStoveFireScale = doc.GetOr<float>("VFX/stoveFireScale", vfxStoveFireScale);
+	vfxSteamScale = doc.GetOr<float>("VFX/steamScale", vfxSteamScale);
+	vfxSmokeScale = doc.GetOr<float>("VFX/smokeScale", vfxSmokeScale);
+	vfxShakeSparkScale = doc.GetOr<float>("VFX/shakeSparkScale", vfxShakeSparkScale);
+	vfxStoveOffsetY = doc.GetOr<float>("VFX/stoveOffsetY", vfxStoveOffsetY);
+	vfxWokOffsetY = doc.GetOr<float>("VFX/wokOffsetY", vfxWokOffsetY);
 
 	return true;
 }

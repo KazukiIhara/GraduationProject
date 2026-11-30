@@ -25,6 +25,19 @@ namespace {
 		}
 		return p1;
 	}
+
+	std::filesystem::path ResolveEffectPath(const char* fileName)
+	{
+		std::filesystem::path p1 = std::filesystem::path("../Assets/Effects/Effekseer") / fileName;
+		if (std::filesystem::exists(p1)) {
+			return p1;
+		}
+		std::filesystem::path p2 = std::filesystem::path("Assets/Effects/Effekseer") / fileName;
+		if (std::filesystem::exists(p2)) {
+			return p2;
+		}
+		return p1;
+	}
 }
 
 CookingSystem::CookingSystem()
@@ -34,18 +47,26 @@ CookingSystem::CookingSystem()
 		config_.SaveToFile();
 	}
 	InitializeAudio();
+	InitializeVFX();
 	Reset();
 }
 
 CookingSystem::~CookingSystem()
 {
 	StopAllAudio();
+	StopAllVFX();
 }
 
 void CookingSystem::Reset()
 {
 	cookingSe_.Stop();
 	shakeSe_.Stop();
+	if (effectWorld_.IsPlaying(steamHandle_)) {
+		effectWorld_.Stop(steamHandle_);
+	}
+	if (effectWorld_.IsPlaying(smokeHandle_)) {
+		effectWorld_.Stop(smokeHandle_);
+	}
 
 	parameters_ = CookingParameters{};
 	parameters_.fluffiness = 0.0f;
@@ -150,6 +171,9 @@ void CookingSystem::Update(
 
 	// 6. 効果音（SE）の再生・音量更新
 	UpdateAudio();
+
+	// 7. エフェクト（VFX / Effekseer）の更新
+	UpdateVFX(deltaTime);
 }
 
 void CookingSystem::ProcessLadleSwing(float swingDeltaZ, float deltaTime)
@@ -261,6 +285,9 @@ void CookingSystem::OnWokShake(WokShakeDirection direction, float intensity)
 
 	// 鍋振りSEの再生
 	PlayShakeSE(intensity);
+
+	// 鍋振りVFXの再生
+	PlayShakeVFX(intensity);
 }
 
 void CookingSystem::OnLadleStir(float stirIntensity)
@@ -628,6 +655,113 @@ void CookingSystem::PlayShakeSE(float intensity)
 	shakeSe_.Play();
 }
 
+void CookingSystem::InitializeVFX()
+{
+	stoveFireEffect_ = effectWorld_.Load(ResolveEffectPath("StoveFire.efkefc"));
+	steamEffect_ = effectWorld_.Load(ResolveEffectPath("CookingSteam.efkefc"));
+	smokeEffect_ = effectWorld_.Load(ResolveEffectPath("CookingSmoke.efkefc"));
+	shakeSparkEffect_ = effectWorld_.Load(ResolveEffectPath("WokShakeSpark.efkefc"));
+}
+
+void CookingSystem::StopAllVFX()
+{
+	effectWorld_.Clear();
+	stoveFireHandle_ = {};
+	steamHandle_ = {};
+	smokeHandle_ = {};
+	shakeSparkHandle_ = {};
+}
+
+void CookingSystem::UpdateVFX(float deltaTime)
+{
+	if (!config_.vfxEnabled) {
+		if (effectWorld_.IsPlaying(stoveFireHandle_)) effectWorld_.Stop(stoveFireHandle_);
+		if (effectWorld_.IsPlaying(steamHandle_)) effectWorld_.Stop(steamHandle_);
+		if (effectWorld_.IsPlaying(smokeHandle_)) effectWorld_.Stop(smokeHandle_);
+		effectWorld_.Update(deltaTime);
+		return;
+	}
+
+	const LGF::Vector3 stoveBase = heatSource_.GetPosition();
+	const LGF::Vector3 wokBase = boundWok_
+		? boundWok_->GetPosition()
+		: (stoveBase + LGF::Vector3{ 0.0f, 2.5f, 0.0f });
+
+	// 1. 中華レンジのバーナー豪火（StoveFire.efkefc）
+	if (heatSource_.IsActive() && stoveFireEffect_.IsValid() && config_.vfxStoveFireScale > 0.01f) {
+		float s = config_.vfxStoveFireScale;
+		LGF::Transform3D tf{
+			.scale = { s, s, s },
+			.translation = stoveBase + LGF::Vector3{ 0.0f, config_.vfxStoveOffsetY, 0.0f },
+		};
+		if (!effectWorld_.IsPlaying(stoveFireHandle_)) {
+			stoveFireHandle_ = effectWorld_.Play(stoveFireEffect_, tf);
+		} else {
+			effectWorld_.SetTransform(stoveFireHandle_, tf);
+		}
+	} else if (effectWorld_.IsPlaying(stoveFireHandle_)) {
+		effectWorld_.Stop(stoveFireHandle_);
+	}
+
+	// 2. 鍋から立ち上る白い湯気（CookingSteam.efkefc）
+	float steam = GetSteamIntensity();
+	if (steam > 0.05f && steamEffect_.IsValid() && config_.vfxSteamScale > 0.01f) {
+		float s = config_.vfxSteamScale * (0.55f + 0.55f * steam);
+		LGF::Transform3D tf{
+			.scale = { s, s, s },
+			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY, 0.0f },
+		};
+		if (!effectWorld_.IsPlaying(steamHandle_)) {
+			steamHandle_ = effectWorld_.Play(steamEffect_, tf);
+		} else {
+			effectWorld_.SetTransform(steamHandle_, tf);
+		}
+	} else if (effectWorld_.IsPlaying(steamHandle_)) {
+		effectWorld_.Stop(steamHandle_);
+	}
+
+	// 3. 焦げ警告・焦げ黒煙（CookingSmoke.efkefc）
+	float smoke = GetSmokeIntensity();
+	if (smoke > 0.05f && smokeEffect_.IsValid() && config_.vfxSmokeScale > 0.01f) {
+		float s = config_.vfxSmokeScale * (0.55f + 0.65f * smoke);
+		LGF::Transform3D tf{
+			.scale = { s, s, s },
+			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY + 0.05f, 0.0f },
+		};
+		if (!effectWorld_.IsPlaying(smokeHandle_)) {
+			smokeHandle_ = effectWorld_.Play(smokeEffect_, tf);
+		} else {
+			effectWorld_.SetTransform(smokeHandle_, tf);
+		}
+	} else if (effectWorld_.IsPlaying(smokeHandle_)) {
+		effectWorld_.Stop(smokeHandle_);
+	}
+
+	effectWorld_.Update(deltaTime);
+}
+
+void CookingSystem::PlayShakeVFX(float intensity)
+{
+	if (!config_.vfxEnabled || !shakeSparkEffect_.IsValid() || config_.vfxShakeSparkScale <= 0.01f) {
+		return;
+	}
+
+	float maxCoeff = std::max(config_.strengthStrongCoeff, 0.01f);
+	float t = std::clamp(intensity / maxCoeff, 0.0f, 1.0f);
+	float s = config_.vfxShakeSparkScale * (0.60f + 0.70f * t);
+
+	const LGF::Vector3 wokBase = boundWok_
+		? boundWok_->GetPosition()
+		: (heatSource_.GetPosition() + LGF::Vector3{ 0.0f, 2.5f, 0.0f });
+
+	shakeSparkHandle_ = effectWorld_.Play(
+		shakeSparkEffect_,
+		LGF::Transform3D{
+			.scale = { s, s, s },
+			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY, 0.0f },
+		});
+}
+
 float CookingSystem::GetSteamIntensity() const
 {
 	// 100℃未満、または水分が完全にゼロの場合は湯気が出ない
@@ -907,6 +1041,34 @@ void CookingSystem::DrawImGuiTuningConfig()
 			ImGui::SameLine();
 			if (ImGui::Button("Test Strong")) {
 				PlayShakeSE(config_.strengthStrongCoeff);
+			}
+			ImGui::TreePop();
+		}
+
+		// 10. エフェクト（VFX / Effekseer）
+		if (ImGui::TreeNode("10. Visual Effects (VFX / Effekseer)")) {
+			ImGui::Checkbox("VFX Enabled", &config_.vfxEnabled);
+			ImGui::SliderFloat("Stove Fire Scale", &config_.vfxStoveFireScale, 0.0f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Steam Scale", &config_.vfxSteamScale, 0.0f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Smoke Scale", &config_.vfxSmokeScale, 0.0f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Shake Spark Scale", &config_.vfxShakeSparkScale, 0.0f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Stove Fire Offset Y", &config_.vfxStoveOffsetY, 0.0f, 4.0f, "%.2f m");
+			ImGui::SliderFloat("Wok VFX Offset Y", &config_.vfxWokOffsetY, -0.5f, 1.5f, "%.2f m");
+			ImGui::Text("Loaded: Fire[%s] Steam[%s] Smoke[%s] Spark[%s]",
+				stoveFireEffect_.IsValid() ? "OK" : "NG",
+				steamEffect_.IsValid() ? "OK" : "NG",
+				smokeEffect_.IsValid() ? "OK" : "NG",
+				shakeSparkEffect_.IsValid() ? "OK" : "NG");
+			if (ImGui::Button("Test Weak VFX")) {
+				PlayShakeVFX(config_.strengthWeakCoeff);
+			}
+			ImGui::SameLine();
+			if (ImGui::Button("Test Med VFX")) {
+				PlayShakeVFX(config_.strengthMediumCoeff);
+			}
+			ImGui::SameLine();
+			if (ImGui::Button("Test Strong VFX")) {
+				PlayShakeVFX(config_.strengthStrongCoeff);
 			}
 			ImGui::TreePop();
 		}
