@@ -89,7 +89,7 @@ private:
 	// =========================================================
 
 	/// <summary>
-	/// 入力処理（※現在はキーボードだが、将来的にJoy-Conに変更する）
+	/// 入力処理
 	/// </summary>
 	/// <param name="outMoveDir"></param>
 	/// <returns></returns>
