@@ -47,12 +47,12 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	collisionManager->RegisterTag("Solid");             // 固体（プレイヤーとの押し戻しを行うオブジェクト）
 	collisionManager->RegisterTag("InteractionSensor"); // インタラクト用センサー（プレイヤーの中華レンジ周辺でのモード切替用）
 	
-	collisionManager->RegisterTag("Rabbit_body");
-	collisionManager->RegisterTag("Rabbit_attackArea");
-	collisionManager->RegisterTag("Boar_body");
-	collisionManager->RegisterTag("Boar_attackArea");
-	collisionManager->RegisterTag("Deer_body");
-	collisionManager->RegisterTag("Deer_attackArea");
+	collisionManager->RegisterTag("Rabbit_body");       // 兎の体
+	collisionManager->RegisterTag("Rabbit_attackArea"); // 兎の攻撃判定
+	collisionManager->RegisterTag("Boar_body");         // 猪の体
+	collisionManager->RegisterTag("Boar_attackArea");   // 猪の攻撃判定
+	collisionManager->RegisterTag("Deer_body");         // 鹿の体
+	collisionManager->RegisterTag("Deer_attackArea");   // 鹿の攻撃判定
 
 	player_ = std::make_unique<Player>(physicsWorld2_); // 炒飯と判定を取らないほうのワールドに設定（ステージオブジェクトなど）
 
