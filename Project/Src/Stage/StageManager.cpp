@@ -46,7 +46,6 @@ void StageManager::Initialize(const std::string& jsonFilePath) {
 			data.type = jsonObj["type"].get<std::string>();
 			std::string modelName = jsonObj["name"].get<std::string>();
 
-
 			// Position
 			auto pos = jsonObj["position"];
 			data.position = {pos[0].get<float>(), pos[1].get<float>(), pos[2].get<float>()};
@@ -61,12 +60,11 @@ void StageManager::Initialize(const std::string& jsonFilePath) {
 			// 生成してリストに追加
 			objects_.push_back(std::make_unique<StageObject>(modelPath, data));
 
-
 			// PhysicsWorldへの静的オブジェクト登録
 			LGF::Vector3 baseHalfExtents{0.5f, 0.5f, 0.5f}; // デフォルト値
-			float offsetY = 0.0f; // Y軸オフセット
-			bool skipPhysics = false; // 物理をスキップするフラグ
-			bool detectFriedRice = false; // 炒飯と判定をとるならtrue
+			float offsetY = 0.0f;                           // Y軸オフセット
+			bool skipPhysics = false;                       // 物理をスキップするフラグ
+			bool detectFriedRice = false;                   // 炒飯と判定をとるならtrue
 
 			if (modelName == "ground") {
 				baseHalfExtents = {100.0f, 0.5f, 100.0f};
@@ -80,6 +78,9 @@ void StageManager::Initialize(const std::string& jsonFilePath) {
 			} else if (modelName == "rock_01") {
 				baseHalfExtents = {2.0f, 2.0f, 2.0f};
 				offsetY = 2.0f;
+			} else if (modelName == "rock_bound_01") {
+				baseHalfExtents = {10.0f, 10.0f, 10.0f};
+				offsetY = 10.0f;
 			} else if (modelName == "tree_02") {
 				baseHalfExtents = {1.0f, 2.0f, 1.0f};
 				offsetY = 1.0f;
