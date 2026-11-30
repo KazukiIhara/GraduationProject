@@ -134,13 +134,13 @@ void Wok::Update() {
 		const float angle = kTiltAngle * std::sin(
 			progress * 2.0f * pi
 		);
-		rotation_.x = kBaseRotation.x + angle;
+		rotation_.x = baseRotation_.x + angle;
 
 		// アニメーション終了
 		if (animationTime_ >= animationDuration_) {
 			isAnimationPlaying_ = false;
-			position_ = kBasePosition;
-			rotation_ = kBaseRotation;
+			position_ = basePosition_;
+			rotation_ = baseRotation_;
 		}
 	} else {
 		// 通常時は線形補間で追従

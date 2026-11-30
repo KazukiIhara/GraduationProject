@@ -126,13 +126,20 @@ void GamePlayScene::Update() {
 	if (isCameraFollowEnabled_) {
 		camera_.translation = player_->GetEyePosition();
 	}
+
+	const bool useFirstPersonCameraFollow = isCameraFollowEnabled_ && !player_->IsCookingMode();
+
 	/* 調理器具マネージャーの更新（プレイヤーの料理モード状態を伝達） */
 	cookingController_->Update(
 		player_->IsCookingMode(), 
 		player_->JustEnteredCookingMode(), 
 		player_->GetLeftHandWorldPosition(camera_.pitch), 
 		player_->GetRightHandWorldPosition(camera_.pitch), 
-		player_->GetRotation()
+		player_->GetRotation(),
+		useFirstPersonCameraFollow,
+		camera_.translation,
+		camera_.yaw,
+		camera_.pitch
 	);
 	/* 食材マネージャーの更新 */
 	ingredientManager_->Update(cookingController_->GetWok().GetRiceSpawnPosition());
