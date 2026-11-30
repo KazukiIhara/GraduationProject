@@ -1,26 +1,7 @@
 {
     "stage_name": "stage",
-    "object_count": 156,
+    "object_count": 135,
     "objects": [
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -27.6521,
-                0.0,
-                -6.8804
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
         {
             "type": "Environment",
             "name": "tree_02",
@@ -28,25 +9,6 @@
                 8.7407,
                 0.0,
                 15.0079
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -18.187,
-                0.0,
-                1.9455
             ],
             "rotation": [
                 -0.0,
@@ -120,25 +82,6 @@
             "type": "Environment",
             "name": "tree_01",
             "position": [
-                -17.82,
-                0.0,
-                -19.3584
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
                 16.1678,
                 0.0,
                 -18.6636
@@ -161,25 +104,6 @@
                 -9.5865,
                 0.0,
                 -28.2134
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -28.3422,
-                0.0,
-                5.7547
             ],
             "rotation": [
                 -0.0,
@@ -310,25 +234,6 @@
             "type": "Environment",
             "name": "rock_01",
             "position": [
-                -38.8418,
-                0.0,
-                8.8178
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "rock_01",
-            "position": [
                 11.2757,
                 0.0,
                 10.4517
@@ -351,25 +256,6 @@
                 -5.4528,
                 0.0,
                 18.6907
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "rock_01",
-            "position": [
-                -21.4006,
-                0.0,
-                -11.9306
             ],
             "rotation": [
                 -0.0,
@@ -747,44 +633,6 @@
             "type": "Environment",
             "name": "tree_01",
             "position": [
-                2.2345,
-                0.0,
-                52.0764
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -15.4006,
-                0.0,
-                47.1162
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
                 18.1467,
                 0.0,
                 31.1161
@@ -880,47 +728,9 @@
             "type": "Environment",
             "name": "tree_01",
             "position": [
-                -39.0574,
-                0.0,
-                -19.3584
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
                 -36.638,
                 0.0,
                 16.0001
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -39.4244,
-                0.0,
-                1.9455
             ],
             "rotation": [
                 -0.0,
@@ -1127,196 +937,6 @@
             "type": "Environment",
             "name": "tree_01",
             "position": [
-                66.5092,
-                0.0,
-                3.7885
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                56.7286,
-                0.0,
-                31.1161
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                46.2482,
-                0.0,
-                34.9046
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -45.086,
-                0.0,
-                -48.8468
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -76.1555,
-                0.0,
-                -6.8804
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -66.6904,
-                0.0,
-                1.9455
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -63.904,
-                0.0,
-                16.0001
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -66.3234,
-                0.0,
-                -19.3584
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -66.6904,
-                0.0,
-                33.0615
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -45.086,
-                0.0,
-                -69.792
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
                 -17.82,
                 0.0,
                 -58.2877
@@ -1339,139 +959,6 @@
                 16.1678,
                 0.0,
                 -57.5929
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                0.0,
-                0.0,
-                -70.923
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                36.4287,
-                0.0,
-                -57.5929
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_01",
-            "position": [
-                -39.0574,
-                0.0,
-                -58.2877
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -24.2094,
-                0.0,
-                50.0136
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                17.5677,
-                0.0,
-                52.2676
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -6.1044,
-                0.0,
-                53.9062
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                20.3103,
-                0.0,
-                42.162
             ],
             "rotation": [
                 -0.0,
@@ -1699,63 +1186,6 @@
             "position": [
                 49.3988,
                 0.0,
-                -44.7451
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                58.8923,
-                0.0,
-                11.0459
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                61.4204,
-                0.0,
-                -8.62
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                49.3988,
-                0.0,
                 -26.7611
             ],
             "rotation": [
@@ -1792,256 +1222,9 @@
             "type": "Environment",
             "name": "tree_02",
             "position": [
-                38.6313,
-                0.0,
-                42.162
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                35.8887,
-                0.0,
-                52.2676
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -58.0899,
-                0.0,
-                -46.1974
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -58.0899,
-                0.0,
-                -28.2134
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -55.6082,
-                0.0,
-                36.8708
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -51.4754,
-                0.0,
-                50.0136
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -58.0899,
-                0.0,
-                -67.1426
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                49.3988,
-                0.0,
-                -65.6904
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -9.5865,
-                0.0,
-                -67.1426
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                10.8169,
-                0.0,
-                -65.6904
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                31.0779,
-                0.0,
-                -65.6904
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
-                -30.8239,
-                0.0,
-                -67.1426
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "tree_02",
-            "position": [
                 -6.1044,
                 0.0,
                 35.0289
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "grass_01",
-            "position": [
-                -22.3542,
-                0.0,
-                -4.5356
             ],
             "rotation": [
                 -0.0,
@@ -2077,66 +1260,9 @@
             "type": "Environment",
             "name": "grass_01",
             "position": [
-                -36.9925,
-                0.0,
-                -0.6641
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "grass_01",
-            "position": [
                 -50.4001,
                 0.0,
                 2.5543
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "grass_01",
-            "position": [
-                -70.4239,
-                0.0,
-                2.5543
-            ],
-            "rotation": [
-                -0.0,
-                -0.0,
-                0.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ]
-        },
-        {
-            "type": "Environment",
-            "name": "grass_01",
-            "position": [
-                -72.5042,
-                0.0,
-                -4.332
             ],
             "rotation": [
                 -0.0,
@@ -2920,6 +2046,481 @@
             "rotation": [
                 -0.0,
                 0.761,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -1.4892,
+                -10.662,
+                72.1983
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                83.635,
+                -7.69,
+                0.0
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                0.0,
+                -10.2922,
+                -87.6212
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -81.8463,
+                -9.9266,
+                -2.2589
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -74.4017,
+                -8.8052,
+                17.9477
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -67.7491,
+                -9.4408,
+                37.4539
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -21.3209,
+                -9.3438,
+                66.8733
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -41.0596,
+                -10.075,
+                63.1922
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -60.7858,
+                -7.69,
+                55.9739
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                17.936,
+                -10.7427,
+                67.8443
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                36.7984,
+                -9.782,
+                62.2626
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                78.56,
+                -8.3296,
+                20.7839
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                71.9292,
+                -9.6247,
+                41.184
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                55.5575,
+                -9.3982,
+                55.0784
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                19.0274,
+                -11.3509,
+                -82.9078
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -20.6072,
+                -8.9426,
+                -82.4065
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                37.9127,
+                -10.5105,
+                -75.7556
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                56.4608,
+                -10.4359,
+                -65.5204
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                74.6874,
+                -8.715,
+                -40.8972
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                79.7565,
+                -8.491,
+                -20.3423
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                75.4608,
+                -8.7733,
+                -60.7282
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -75.9298,
+                -11.4747,
+                -22.4337
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -69.2408,
+                -10.0374,
+                -42.3377
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -60.5525,
+                -11.1727,
+                -62.4085
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        {
+            "type": "Environment",
+            "name": "rock_bound_01",
+            "position": [
+                -41.3702,
+                -10.4346,
+                -77.5111
+            ],
+            "rotation": [
+                -0.0,
+                -0.0,
                 0.0
             ],
             "scale": [

@@ -231,18 +231,18 @@ class VIEW3D_PT_stage_manager_panel(bpy.types.Panel):
         op.model_name = "rock_01"
         op.category = "Environment"
 
+        # 岩（範囲用）01配置ボタン
+        row = layout.row()
+        op = row.operator(STAGE_OT_spawn_model.bl_idname, text="岩（範囲用）01を配置")
+        op.sub_dir = "environment/rock_bound_01"
+        op.model_name = "rock_bound_01"
+        op.category = "Environment"
+
         # 草01配置ボタン
         row = layout.row()
         op = row.operator(STAGE_OT_spawn_model.bl_idname, text="草01を配置")
         op.sub_dir = "environment/grass_01"
         op.model_name = "grass_01"
-        op.category = "Environment"
-
-        # キノコ01配置ボタン
-        row = layout.row()
-        op = row.operator(STAGE_OT_spawn_model.bl_idname, text="キノコ01を配置")
-        op.sub_dir = "environment/mushroom_01"
-        op.model_name = "mushroom_01"
         op.category = "Environment"
 
         ### 家具モデル
