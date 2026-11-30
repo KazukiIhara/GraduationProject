@@ -355,4 +355,5 @@ private:
 	LGF::VFX::EffectHandle steamHandle_{};
 	LGF::VFX::EffectHandle smokeHandle_{};
 	LGF::VFX::EffectHandle shakeSparkHandle_{};
+	float currentSteamIntensity_ = 0.0f; // 湯気の急激な消失を防ぐ平滑化・フェード値
 };

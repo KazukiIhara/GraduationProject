@@ -670,6 +670,7 @@ void CookingSystem::StopAllVFX()
 	steamHandle_ = {};
 	smokeHandle_ = {};
 	shakeSparkHandle_ = {};
+	currentSteamIntensity_ = 0.0f;
 }
 
 void CookingSystem::UpdateVFX(float deltaTime)
@@ -704,9 +705,13 @@ void CookingSystem::UpdateVFX(float deltaTime)
 	}
 
 	// 2. 鍋から立ち上る白い湯気（CookingSteam.efkefc）
-	float steam = GetSteamIntensity();
-	if (steam > 0.05f && steamEffect_.IsValid() && config_.vfxSteamScale > 0.01f) {
-		float s = config_.vfxSteamScale * (0.55f + 0.55f * steam);
+	float targetSteam = GetSteamIntensity();
+	// 水分が切れた時・温度が下がった時も一瞬で消えず、余韻を残して滑らかにフェードアウト（立ち上がりは速く、消える時はゆっくり）
+	float steamFadeSpeed = (targetSteam < currentSteamIntensity_) ? 1.8f : 5.0f;
+	currentSteamIntensity_ += (targetSteam - currentSteamIntensity_) * std::clamp(deltaTime * steamFadeSpeed, 0.0f, 1.0f);
+
+	if (currentSteamIntensity_ > 0.03f && steamEffect_.IsValid() && config_.vfxSteamScale > 0.01f) {
+		float s = config_.vfxSteamScale * (0.35f + 0.75f * currentSteamIntensity_);
 		LGF::Transform3D tf{
 			.scale = { s, s, s },
 			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY, 0.0f },
