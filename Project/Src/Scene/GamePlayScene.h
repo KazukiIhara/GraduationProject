@@ -55,6 +55,8 @@ private:
 	const float kMouseSensitivity = 0.25f; // マウス感度
 	const float kPitchLimit = 1.55f; // Pitchの回転制限
 
+	const float kRayMaxDistance = 6.0f; // プレイヤーの攻撃時リーチ
+
 	// =========================================================
 	// Member Variables
 	// =========================================================
@@ -175,5 +177,11 @@ private:
 	bool isMouseCameraEnabled_ = false;
 	// カメラのプレイヤー追従の有効状態
 	bool isCameraFollowEnabled_ = false;
+
+	// プレイヤーの攻撃判定用
+	bool isAttackRayActiveThisFrame_ = false; // 攻撃判定発生時フラグ
+	mutable LGF::Vector3 attackRayStart_ = {0.0f, 0.0f, 0.0f};
+	mutable LGF::Vector3 attackRayEnd_ = {0.0f, 0.0f, 0.0f};
+	mutable LGF::Vector4 attackRayColor_ = {1.0f, 0.2f, 0.2f, 1.0f};
 };
 

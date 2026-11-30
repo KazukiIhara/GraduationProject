@@ -81,6 +81,12 @@ public:
 	/// <param name="canShake"></param>
 	void SetCanAttack(bool canAttack) { canAttack_ = canAttack; }
 
+	/// <summary>
+	/// 攻撃開始の瞬間を判定（Rayの攻撃判定コライダー用）
+	/// </summary>
+	/// <returns></returns>
+	bool JustStartedAttack() const { return justStartedAttack_; }
+
 private:
 	// =========================================================
 	// Internal Methods
@@ -163,5 +169,7 @@ private:
 	AttackType currentAttackType_ = AttackType::Horizontal;
 
 	bool canAttack_ = false; // 攻撃の許可（料理中は不可）
+
+	bool justStartedAttack_ = false; // 攻撃を始めた瞬間（攻撃判定用のRayに使用）
 };
 

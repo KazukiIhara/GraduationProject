@@ -31,6 +31,8 @@ Ladle::~Ladle() {
 }
 
 void Ladle::Update() {
+	justStartedAttack_ = false; // 攻撃開始判定は毎フレームリセット
+
 	const float dt = static_cast<float>(System::DeltaTime());
 
 	// コントローラー入力操作（仮実装のため一時的にコメントアウト）
@@ -179,6 +181,7 @@ void Ladle::AttackInput() {
 
 	if (isAttackTriggered && !isAttacking_ && attackCooldownTimer_ <= 0.0f) {
 		isAttacking_ = true;
+		justStartedAttack_ = true; // 攻撃開始判定用（Rayでの攻撃判定コライダー）
 		attackTimer_ = 0.0f;
 		attackCooldownTimer_ = kAttackInterval;
 		idleTimeSinceLastAttack_ = 0.0f;

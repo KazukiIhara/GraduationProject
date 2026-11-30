@@ -9,6 +9,7 @@
 
 #include "Collision/CollisionManager.h"
 #include "Input/XboxController.h"
+#include "DebugDraw/DebugDraw.h"
 
 using namespace LGF;
 
@@ -126,13 +127,20 @@ void GamePlayScene::Update() {
 	if (isCameraFollowEnabled_) {
 		camera_.translation = player_->GetEyePosition();
 	}
+
+	const bool useFirstPersonCameraFollow = isCameraFollowEnabled_ && !player_->IsCookingMode();
+
 	/* 調理器具マネージャーの更新（プレイヤーの料理モード状態を伝達） */
 	cookingController_->Update(
 		player_->IsCookingMode(), 
 		player_->JustEnteredCookingMode(), 
 		player_->GetLeftHandWorldPosition(camera_.pitch), 
 		player_->GetRightHandWorldPosition(camera_.pitch), 
-		player_->GetRotation()
+		player_->GetRotation(),
+		useFirstPersonCameraFollow,
+		camera_.translation,
+		camera_.yaw,
+		camera_.pitch
 	);
 	/* 食材マネージャーの更新 */
 	ingredientManager_->Update(cookingController_->GetWok().GetRiceSpawnPosition());
@@ -143,6 +151,44 @@ void GamePlayScene::Update() {
 	stageManager_->Update();
 	// 審査員マネージャーの更新（調理システムの評価結果を連動）
 	judgeManager_->Update(player_.get(), camera_, &cookingController_->GetCookingSystem());
+
+#pragma region プレイヤーの攻撃時コライダー（ごちゃつくけど楽なので一旦ここで）
+	#ifdef _DEBUG
+	isAttackRayActiveThisFrame_ = false;
+	#endif
+
+	if (cookingController_->GetLadle().JustStartedAttack()) {
+		// カメラから前方方向ベクトルを算出
+		const LGF::Matrix4x4 pitchMat = Math::MakeRotateXMatrix(camera_.pitch);
+		const LGF::Matrix4x4 yawMat = Math::MakeRotateYMatrix(camera_.yaw);
+		const Vector3 forwardDir = Math::Normalize(Math::TransformNormal({0.0f, 0.0f, 1.0f}, pitchMat * yawMat));
+
+		// プレイヤー基準の始点
+		const Vector3 rayOrigin = isCameraFollowEnabled_ ? camera_.translation : player_->GetEyePosition();
+
+		LGF::Collision::Ray ray{};
+		ray.origin = rayOrigin;
+		ray.direction = forwardDir;
+
+		const auto hit = CollisionManager::GetInstance()->RaycastClosest(
+			ray, 
+			kRayMaxDistance, 
+			{} // 判定を取るタグをここに追加（動物など）
+		);
+	#ifdef _DEBUG
+		isAttackRayActiveThisFrame_ = true;
+		attackRayStart_ = rayOrigin;
+		// ヒット位置があればそこまで、なければ最大距離まで線分を伸ばす
+		attackRayEnd_ = hit.has_value() 
+			? (rayOrigin + forwardDir * hit->hit.distance) 
+			: (rayOrigin + forwardDir * kRayMaxDistance);
+		attackRayColor_ = hit.has_value() 
+			? Vector4 {0.2f, 1.0f, 0.2f, 1.0f} // ヒット時は緑
+		    : Vector4{1.0f, 0.2f, 0.2f, 1.0f}; // 未ヒット時は赤
+	#endif
+	}
+
+#pragma endregion
 
 	/* コリジョンマネージャー更新 */
 	CollisionManager::GetInstance()->Step();
@@ -200,6 +246,12 @@ void GamePlayScene::Draw() const {
 	stageManager_->Draw();
 	// 審査員マネージャーの描画
 	judgeManager_->Draw();
+
+#ifdef _DEBUG
+	if (isAttackRayActiveThisFrame_) {
+		DebugDraw::DrawLine(attackRayStart_, attackRayEnd_, attackRayColor_);
+	}
+#endif
 }
 
 void GamePlayScene::UpdateCamera() {

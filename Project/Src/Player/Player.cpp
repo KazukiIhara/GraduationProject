@@ -103,11 +103,26 @@ void Player::Update(float cameraYaw) {
 	}
 
 	/* 移動処理 */
+	isDashing_ = false;
+
+	bool isDashButtonPressed = false;
+	if (Key::C.Press()) {
+		isDashButtonPressed = true;
+	} 
+	if (rightJoyCon.has_value() && rightJoyCon->IsConnected()) {
+		if (rightJoyCon->Button(GamepadButtonCode::South).Press()) {
+			isDashButtonPressed = true;
+		}
+	}
+
 	LGF::Vector3 moveDir = {0.0f, 0.0f, 0.0f};
 	auto state1 = physicsWorld_.GetState(physicsHandle_);
 
 	if (state1) {
 		if (ProcessInput(moveDir)) {
+			isDashing_ = isDashButtonPressed;
+			const float currentSpeed = isDashing_ ? kDashSpeed : kMoveSpeed;
+
 			// カメラのYaw回転行列を作成
 			LGF::Matrix4x4 cameraRotMat = LGF::Math::MakeRotateYMatrix(cameraYaw);
 			// 入力方向をカメラの向き基準のワールド方向へ変換
@@ -115,7 +130,7 @@ void Player::Update(float cameraYaw) {
 			// プレイヤー自身の向きもカメラの向きに合わせる
 			rotation_.y = cameraYaw;
 			// 正規化してスピードを掛ける
-			velocity = LGF::Math::Normalize(velocity) * kMoveSpeed;
+			velocity = LGF::Math::Normalize(velocity) * currentSpeed;
 			// 位置を更新
 			position_ += velocity;
 
