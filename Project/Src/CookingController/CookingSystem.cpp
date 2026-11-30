@@ -356,6 +356,8 @@ void CookingSystem::AddRice(float amount)
 
 	parameters_.addedIngredientNames.push_back("Rice");
 	parameters_.ClampAll();
+
+	PlayIngredientSplashVFX(amount / 100.0f);
 }
 
 void CookingSystem::AddIngredient(IngredientType type, float amount)
@@ -424,6 +426,8 @@ void CookingSystem::AddIngredient(const std::string& name, float amount)
 
 	parameters_.addedIngredientNames.push_back(name);
 	parameters_.ClampAll();
+
+	PlayIngredientSplashVFX(amount);
 }
 
 void CookingSystem::AddIngredient(const Ingredient& ingredient)
@@ -440,6 +444,8 @@ void CookingSystem::AddIngredient(const Ingredient& ingredient)
 
 	parameters_.addedIngredientNames.push_back(ingredient.name);
 	parameters_.ClampAll();
+
+	PlayIngredientSplashVFX(1.0f);
 }
 
 void CookingSystem::BindFriedRice(CookingFriedRice* friedRice)
@@ -661,6 +667,8 @@ void CookingSystem::InitializeVFX()
 	steamEffect_ = effectWorld_.Load(ResolveEffectPath("CookingSteam.efkefc"));
 	smokeEffect_ = effectWorld_.Load(ResolveEffectPath("CookingSmoke.efkefc"));
 	shakeSparkEffect_ = effectWorld_.Load(ResolveEffectPath("WokShakeSpark.efkefc"));
+	ingredientSplashEffect_ = effectWorld_.Load(ResolveEffectPath("IngredientSplash.efkefc"));
+	envEffect_ = effectWorld_.Load(ResolveEffectPath("env.efkefc"));
 }
 
 void CookingSystem::StopAllVFX()
@@ -670,6 +678,8 @@ void CookingSystem::StopAllVFX()
 	steamHandle_ = {};
 	smokeHandle_ = {};
 	shakeSparkHandle_ = {};
+	ingredientSplashHandle_ = {};
+	envHandle_ = {};
 	currentSteamIntensity_ = 0.0f;
 }
 
@@ -679,6 +689,7 @@ void CookingSystem::UpdateVFX(float deltaTime)
 		if (effectWorld_.IsPlaying(stoveFireHandle_)) effectWorld_.Stop(stoveFireHandle_);
 		if (effectWorld_.IsPlaying(steamHandle_)) effectWorld_.Stop(steamHandle_);
 		if (effectWorld_.IsPlaying(smokeHandle_)) effectWorld_.Stop(smokeHandle_);
+		if (effectWorld_.IsPlaying(envHandle_)) effectWorld_.Stop(envHandle_);
 		effectWorld_.Update(deltaTime);
 		return;
 	}
@@ -742,6 +753,28 @@ void CookingSystem::UpdateVFX(float deltaTime)
 		effectWorld_.Stop(smokeHandle_);
 	}
 
+	// 4. 環境エフェクト（env.efkefc）
+	if (envEffect_.IsValid() /*&& config_.vfxEnvScale > 0.01f*/)
+	{
+		float s = 1.0f/*config_.vfxEnvScale*/;
+		LGF::Transform3D tf{
+			.scale = { s, s, s },
+			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY, 0.0f },
+		};
+		if (!effectWorld_.IsPlaying(envHandle_))
+		{
+			envHandle_ = effectWorld_.Play(envEffect_, tf);
+		}
+		else
+		{
+			effectWorld_.SetTransform(envHandle_, tf);
+		}
+	}
+	else if (effectWorld_.IsPlaying(envHandle_))
+	{
+		effectWorld_.Stop(envHandle_);
+	}
+
 	effectWorld_.Update(deltaTime);
 }
 
@@ -761,6 +794,28 @@ void CookingSystem::PlayShakeVFX(float intensity)
 
 	shakeSparkHandle_ = effectWorld_.Play(
 		shakeSparkEffect_,
+		LGF::Transform3D{
+			.scale = { s, s, s },
+			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY, 0.0f },
+		});
+}
+
+void CookingSystem::PlayIngredientSplashVFX(float intensity)
+{
+	if (!config_.vfxEnabled || !ingredientSplashEffect_.IsValid() || config_.vfxIngredientSplashScale <= 0.01f) {
+		return;
+	}
+
+	float amountFactor = std::clamp(intensity, 0.5f, 1.5f);
+	float tempFactor = std::clamp((parameters_.temperature - config_.roomTemperature) / 150.0f, 0.0f, 1.0f);
+	float s = config_.vfxIngredientSplashScale * (0.70f + 0.50f * tempFactor) * (0.75f + 0.25f * amountFactor);
+
+	const LGF::Vector3 wokBase = boundWok_
+		? boundWok_->GetPosition()
+		: (heatSource_.GetPosition() + LGF::Vector3{ 0.0f, 2.5f, 0.0f });
+
+	ingredientSplashHandle_ = effectWorld_.Play(
+		ingredientSplashEffect_,
 		LGF::Transform3D{
 			.scale = { s, s, s },
 			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY, 0.0f },
@@ -1057,13 +1112,15 @@ void CookingSystem::DrawImGuiTuningConfig()
 			ImGui::SliderFloat("Steam Scale", &config_.vfxSteamScale, 0.0f, 3.0f, "%.2f");
 			ImGui::SliderFloat("Smoke Scale", &config_.vfxSmokeScale, 0.0f, 3.0f, "%.2f");
 			ImGui::SliderFloat("Shake Spark Scale", &config_.vfxShakeSparkScale, 0.0f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Ingredient Splash Scale", &config_.vfxIngredientSplashScale, 0.0f, 3.0f, "%.2f");
 			ImGui::SliderFloat("Stove Fire Offset Y", &config_.vfxStoveOffsetY, 0.0f, 4.0f, "%.2f m");
 			ImGui::SliderFloat("Wok VFX Offset Y", &config_.vfxWokOffsetY, -0.5f, 1.5f, "%.2f m");
-			ImGui::Text("Loaded: Fire[%s] Steam[%s] Smoke[%s] Spark[%s]",
+			ImGui::Text("Loaded: Fire[%s] Steam[%s] Smoke[%s] Spark[%s] Splash[%s]",
 				stoveFireEffect_.IsValid() ? "OK" : "NG",
 				steamEffect_.IsValid() ? "OK" : "NG",
 				smokeEffect_.IsValid() ? "OK" : "NG",
-				shakeSparkEffect_.IsValid() ? "OK" : "NG");
+				shakeSparkEffect_.IsValid() ? "OK" : "NG",
+				ingredientSplashEffect_.IsValid() ? "OK" : "NG");
 			if (ImGui::Button("Test Weak VFX")) {
 				PlayShakeVFX(config_.strengthWeakCoeff);
 			}
@@ -1074,6 +1131,10 @@ void CookingSystem::DrawImGuiTuningConfig()
 			ImGui::SameLine();
 			if (ImGui::Button("Test Strong VFX")) {
 				PlayShakeVFX(config_.strengthStrongCoeff);
+			}
+			ImGui::SameLine();
+			if (ImGui::Button("Test Splash VFX")) {
+				PlayIngredientSplashVFX(1.0f);
 			}
 			ImGui::TreePop();
 		}

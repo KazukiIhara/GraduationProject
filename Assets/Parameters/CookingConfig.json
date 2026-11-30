@@ -264,6 +264,10 @@
       "type": "Bool",
       "value": true
     },
+    "ingredientSplashScale": {
+      "type": "Float",
+      "value": 1.0
+    },
     "shakeSparkScale": {
       "type": "Float",
       "value": 1.0

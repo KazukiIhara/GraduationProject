@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CookingParameters.h"
 #include <filesystem>
@@ -131,6 +131,7 @@ struct CookingTuningConfig
 	float vfxSteamScale = 1.0f;             // 湯気エフェクトのスケール (CookingSteam.efkefc)
 	float vfxSmokeScale = 1.0f;             // 焦げ黒煙エフェクトのスケール (CookingSmoke.efkefc)
 	float vfxShakeSparkScale = 1.0f;        // 鍋振り火花エフェクトのスケール (WokShakeSpark.efkefc)
+	float vfxIngredientSplashScale = 1.0f;  // 食材投入飛び散りエフェクトのスケール (IngredientSplash.efkefc)
 	float vfxStoveOffsetY = 2.05f;          // 中華レンジ基準座標から火口までの高さオフセット (m)
 	float vfxWokOffsetY = 0.20f;            // 鍋基準座標から湯気・煙発生位置までの高さオフセット (m)
 

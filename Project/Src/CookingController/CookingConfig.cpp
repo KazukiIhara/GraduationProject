@@ -163,6 +163,7 @@ bool CookingTuningConfig::SaveToFile(const std::filesystem::path& path) const
 	doc.Set("VFX/steamScale", vfxSteamScale);
 	doc.Set("VFX/smokeScale", vfxSmokeScale);
 	doc.Set("VFX/shakeSparkScale", vfxShakeSparkScale);
+	doc.Set("VFX/ingredientSplashScale", vfxIngredientSplashScale);
 	doc.Set("VFX/stoveOffsetY", vfxStoveOffsetY);
 	doc.Set("VFX/wokOffsetY", vfxWokOffsetY);
 
@@ -303,6 +304,7 @@ bool CookingTuningConfig::LoadFromFile(const std::filesystem::path& path)
 	vfxSteamScale = doc.GetOr<float>("VFX/steamScale", vfxSteamScale);
 	vfxSmokeScale = doc.GetOr<float>("VFX/smokeScale", vfxSmokeScale);
 	vfxShakeSparkScale = doc.GetOr<float>("VFX/shakeSparkScale", vfxShakeSparkScale);
+	vfxIngredientSplashScale = doc.GetOr<float>("VFX/ingredientSplashScale", vfxIngredientSplashScale);
 	vfxStoveOffsetY = doc.GetOr<float>("VFX/stoveOffsetY", vfxStoveOffsetY);
 	vfxWokOffsetY = doc.GetOr<float>("VFX/wokOffsetY", vfxWokOffsetY);
 

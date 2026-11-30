@@ -303,6 +303,7 @@ private:
 	void UpdateVFX(float deltaTime);
 	void StopAllVFX();
 	void PlayShakeVFX(float intensity);
+	void PlayIngredientSplashVFX(float intensity = 1.0f);
 
 
 	// -----------------------------------------------------
@@ -351,9 +352,13 @@ private:
 	LGF::VFX::Effect steamEffect_;         // CookingSteam.efkefc
 	LGF::VFX::Effect smokeEffect_;         // CookingSmoke.efkefc
 	LGF::VFX::Effect shakeSparkEffect_;    // WokShakeSpark.efkefc
+	LGF::VFX::Effect ingredientSplashEffect_; // IngredientSplash.efkefc
+	LGF::VFX::Effect envEffect_;		   // env.efkefc
 	LGF::VFX::EffectHandle stoveFireHandle_{};
 	LGF::VFX::EffectHandle steamHandle_{};
 	LGF::VFX::EffectHandle smokeHandle_{};
 	LGF::VFX::EffectHandle shakeSparkHandle_{};
+	LGF::VFX::EffectHandle ingredientSplashHandle_{};
+	LGF::VFX::EffectHandle envHandle_{};
 	float currentSteamIntensity_ = 0.0f; // 湯気の急激な消失を防ぐ平滑化・フェード値
 };
