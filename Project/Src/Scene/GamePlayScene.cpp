@@ -47,6 +47,13 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	collisionManager->RegisterTag("Player");            // プレイヤー
 	collisionManager->RegisterTag("Solid");             // 固体（プレイヤーとの押し戻しを行うオブジェクト）
 	collisionManager->RegisterTag("InteractionSensor"); // インタラクト用センサー（プレイヤーの中華レンジ周辺でのモード切替用）
+	
+	collisionManager->RegisterTag("Rabbit_body");       // 兎の体
+	collisionManager->RegisterTag("Rabbit_attackArea"); // 兎の攻撃判定
+	collisionManager->RegisterTag("Boar_body");         // 猪の体
+	collisionManager->RegisterTag("Boar_attackArea");   // 猪の攻撃判定
+	collisionManager->RegisterTag("Deer_body");         // 鹿の体
+	collisionManager->RegisterTag("Deer_attackArea");   // 鹿の攻撃判定
 
 	player_ = std::make_unique<Player>(physicsWorld2_); // 炒飯と判定を取らないほうのワールドに設定（ステージオブジェクトなど）
 
@@ -66,6 +73,8 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	stageManager_ = std::make_unique<StageManager>("../Assets/Stages/stage.json", physicsWorld1_, physicsWorld2_);
 
 	judgeManager_ = std::make_unique<JudgeManager>();
+
+	spawnAnimals_ = std::make_unique<SpawnAnimals>();
 
 	// 中華レンジの配置位置を調理システムの火元位置に同期
 	cookingController_->GetCookingSystem().SetHeatSourcePosition(stageManager_->GetChineseRangePosition());
@@ -151,6 +160,8 @@ void GamePlayScene::Update() {
 	stageManager_->Update();
 	// 審査員マネージャーの更新（調理システムの評価結果を連動）
 	judgeManager_->Update(player_.get(), camera_, &cookingController_->GetCookingSystem());
+	// 敵召喚マネージャー更新
+	spawnAnimals_->Update(player_->GetPosition());
 
 #pragma region プレイヤーの攻撃時コライダー（ごちゃつくけど楽なので一旦ここで）
 	#ifdef _DEBUG
@@ -246,6 +257,8 @@ void GamePlayScene::Draw() const {
 	stageManager_->Draw();
 	// 審査員マネージャーの描画
 	judgeManager_->Draw();
+	// 敵召喚マネージャーの描画
+	spawnAnimals_->Draw();
 
 #ifdef _DEBUG
 	if (isAttackRayActiveThisFrame_) {
