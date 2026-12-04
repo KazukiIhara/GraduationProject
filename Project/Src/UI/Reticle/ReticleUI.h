@@ -1,5 +1,6 @@
 #pragma once
 #include "UI/BaseUI.h"
+#include "LGF/LGF.h"
 
 class Player;
 
@@ -24,5 +25,7 @@ private:
 	Player* player_ = nullptr; // プレイヤーの参照
 
 	bool isDisplay_ = true; // Reticleの表示状態
+
+	 // プレイヤーのレベル状態
 };
 

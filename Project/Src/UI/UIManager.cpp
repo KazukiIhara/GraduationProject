@@ -1,5 +1,8 @@
 #include "UIManager.h"
 
+
+
+
 void UIManager::Initialize() {
 	reticleUI_ = std::make_unique<ReticleUI>();
 	reticleUI_->Initialize();

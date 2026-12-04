@@ -1,0 +1,72 @@
+{
+  "Elements": [
+    {
+      "Anchor": [
+        0.0,
+        0.0
+      ],
+      "Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Enabled": true,
+      "Id": "Canvas",
+      "Parent": "",
+      "Pivot": [
+        0.0,
+        0.0
+      ],
+      "Position": [
+        0.0,
+        0.0
+      ],
+      "Size": [
+        0.0,
+        0.0
+      ],
+      "Text": "",
+      "Texture": "",
+      "Type": "Canvas",
+      "Visible": true
+    },
+    {
+      "Anchor": [
+        0.5,
+        0.5
+      ],
+      "Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "Enabled": true,
+      "Id": "Image",
+      "Parent": "Canvas",
+      "Pivot": [
+        0.5,
+        0.5
+      ],
+      "Position": [
+        0.0,
+        0.0
+      ],
+      "Size": [
+        16.0,
+        16.0
+      ],
+      "Text": "",
+      "Texture": "../Textures/Reticle.png",
+      "Type": "Image",
+      "Visible": true
+    }
+  ],
+  "Size": [
+    1920.0,
+    1080.0
+  ],
+  "Type": "UILayout2D",
+  "Version": 1
+}
