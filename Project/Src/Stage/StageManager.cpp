@@ -94,10 +94,19 @@ void StageManager::Initialize(const std::string& jsonFilePath) {
 				skipPhysics = true; // 物理ワールド登録をスキップ（判定いらないので）
 			} else if (modelName == "mushroom_01") {
 				skipPhysics = true; // 物理ワールド登録をスキップ（判定いらないので）
+			} else if (modelName == "counter") {
+				baseHalfExtents = {10.5f, 5.5f, 2.0f};
+				offsetY = 5.5f;
+			} else if (modelName == "round_chair") {
+				baseHalfExtents = {1.0f, 1.0f, 1.0f};
+				offsetY = 1.0f;
 			} else if (modelName == "chineseRange") {
 				baseHalfExtents = {1.0f, 1.1f, 1.0f};
 				offsetY = 1.0f;
 				positionChineseRange_ = data.position;
+			} else if (modelName == "prep_table") {
+				baseHalfExtents = {1.0f, 1.2f, 1.0f};
+				offsetY = 1.2f;
 			} else if (modelName == "farm") {
 				baseHalfExtents = {5.5f, 5.6f, 10.5f};
 				offsetY = 5.6f;
@@ -134,8 +143,8 @@ void StageManager::Initialize(const std::string& jsonFilePath) {
 	InteractionSensorOptions.targetTags = {};
 
 	LGF::Collision::AABB sensorAABB{
-	    LGF::Vector3{-3.0f, -1.0f, -3.0f},
-        LGF::Vector3{3.0f,  2.0f,  3.0f }
+	    LGF::Vector3{-3.0f, 0.0f, -3.0f},
+        LGF::Vector3{3.0f,  3.0f,  3.0f }
     };
 
 	colliderHandleInteractionSensor_ = CollisionManager::GetInstance()->AddCollider(sensorAABB, InteractionSensorOptions);
