@@ -95,6 +95,18 @@ public:
 		return hp_ <= 0;
 	}
 
+	/// <summary>
+	/// 位置の取得
+	/// </summary>
+	/// <returns></returns>
+	const LGF::Vector3& GetPosition() const { return position_; }
+
+	/// <summary>
+	/// 体のコライダーハンドル取得
+	/// </summary>
+	/// <returns></returns>
+	LGF::Collision::ColliderHandle GetBodyColliderHandle() const { return bodyColliderHandle_; }
+
 protected:
 	/// <summary>
 	/// 予備動作フラグ

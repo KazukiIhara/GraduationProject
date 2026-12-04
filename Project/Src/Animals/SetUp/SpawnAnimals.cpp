@@ -76,6 +76,24 @@ void SpawnAnimals::BornAnimalsDebug() {
 #endif // _DEBUG
 }
 
+bool SpawnAnimals::DamageAnimalByCollider(LGF::Collision::ColliderHandle hitCollider) { 
+	if (!hitCollider.IsValid()) {
+		return false;
+	}
+
+	for (auto& animal : animals_) {
+		if (!animal || animal->IsDelete()) {
+			continue;
+		}
+		if (animal->GetBodyColliderHandle() == hitCollider) {
+			animal->Damage();
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void SpawnAnimals::RandomAnimalsClass(int level, std::random_device& device) {
 	//動物の種類
 	std::unique_ptr<BaseAnimal> newAnimal = animalData_[level].animalClass();
