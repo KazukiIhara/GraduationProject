@@ -76,6 +76,10 @@ GamePlayScene::GamePlayScene(const InitData& init)
 
 	spawnAnimals_ = std::make_unique<SpawnAnimals>();
 
+	uiManager_ = std::make_unique<UIManager>();
+	uiManager_->Initialize();
+	uiManager_->SetPlayer(player_.get());
+
 	// 中華レンジの配置位置を調理システムの火元位置に同期
 	cookingController_->GetCookingSystem().SetHeatSourcePosition(stageManager_->GetChineseRangePosition());
 
@@ -106,6 +110,9 @@ void GamePlayScene::Update() {
 		ChangeScene(SceneNames::FeatureShowcase);
 		return;
 	}
+
+	/* UI更新 */
+	uiManager_->Update();
 
 	/* カメラ操作 */
 	static bool prevCookingMode = false;
@@ -246,7 +253,9 @@ void GamePlayScene::Draw() const {
 	camera_.SetScene();
 	light_.SetScene();
 	toonLighting_.SetScene();
-
+	
+	// UI描画
+	uiManager_->Draw();
 	// プレイヤー描画
 	player_->Draw();
 	// 調理器具マネージャーの描画

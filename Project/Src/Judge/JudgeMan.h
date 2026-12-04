@@ -2,7 +2,6 @@
 
 #include "LGF/Graphics/Model.h"
 #include "LGF/Math/Vector3.h"
-#include "LGF/Graphics/Sprite.h"
 #include "Message.h"
 #include "CookingController/CookingParameters.h"
 
