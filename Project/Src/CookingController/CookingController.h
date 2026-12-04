@@ -94,6 +94,50 @@ public:
 	/// </summary>
 	bool IsBurningAlert() const { return cookingSystem_->IsBurningAlert(); }
 
+	// -----------------------------------------------------
+	// 見た目・UI・振動演出向け出力
+	// -----------------------------------------------------
+
+	/// <summary>
+	/// 香りレベルを取得（1 ～ 5 の等間隔5段階）
+	/// </summary>
+	int GetAromaLevel() const { return cookingSystem_->GetAromaLevel(); }
+
+	/// <summary>
+	/// 焦げ具合の割合 (0.0f ～ 1.0f：焦げ色補間用)
+	/// </summary>
+	float GetBurntRatio() const { return cookingSystem_->GetBurntRatio(); }
+
+	/// <summary>
+	/// 炒飯の美味しそうな焼き色の割合 (0.0f ～ 1.0f：黄金色補間用)
+	/// </summary>
+	float GetGoldenCookRatio() const { return cookingSystem_->GetGoldenCookRatio(); }
+
+	/// <summary>
+	/// ベスト温度帯かつ適正水分量（ゴールデンゾーン）に入っているか
+	/// </summary>
+	bool IsInGoldenZone() const { return cookingSystem_->IsInGoldenZone(); }
+
+	/// <summary>
+	/// このフレームで鍋振りが発生したか（振動・カメラ・UIポップ用）
+	/// </summary>
+	bool HasJustShook() const { return cookingSystem_->HasJustShook(); }
+
+	/// <summary>
+	/// 直近の鍋振り強度
+	/// </summary>
+	float GetLastShakeIntensity() const { return cookingSystem_->GetLastShakeIntensity(); }
+
+	/// <summary>
+	/// 直近の鍋振りがゴールデンゾーン内で行われたか
+	/// </summary>
+	bool WasLastShakeInGoldenZone() const { return cookingSystem_->WasLastShakeInGoldenZone(); }
+
+	/// <summary>
+	/// このフレームで香りレベルが上がったか
+	/// </summary>
+	bool HasAromaLeveledUp() const { return cookingSystem_->HasAromaLeveledUp(); }
+
 private:
 	// =========================================================
 	// Member Variables

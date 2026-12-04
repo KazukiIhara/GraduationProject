@@ -207,6 +207,45 @@ public:
 	bool IsBurningAlert() const;
 
 	// -----------------------------------------------------
+	// 見た目・UI・振動演出向け出力インターフェース
+	// -----------------------------------------------------
+
+	/// <summary>
+	/// 焦げ具合の割合 (0.0f ～ 1.0f：焦げ色補間用)
+	/// </summary>
+	float GetBurntRatio() const;
+
+	/// <summary>
+	/// 炒飯の美味しそうな焼き色の割合 (0.0f ～ 1.0f：黄金色補間用)
+	/// </summary>
+	float GetGoldenCookRatio() const;
+
+	/// <summary>
+	/// ベスト温度帯かつ適正水分量（ゴールデンゾーン）に入っているか（UI発光や演出用）
+	/// </summary>
+	bool IsInGoldenZone() const;
+
+	/// <summary>
+	/// このフレームで鍋振りが発生したか（振動・カメラ・UIポップ用）
+	/// </summary>
+	bool HasJustShook() const { return justShookThisFrame_; }
+
+	/// <summary>
+	/// 直近の鍋振り強度
+	/// </summary>
+	float GetLastShakeIntensity() const { return lastShakeIntensity_; }
+
+	/// <summary>
+	/// 直近の鍋振りがゴールデンゾーン内で行われたか
+	/// </summary>
+	bool WasLastShakeInGoldenZone() const { return lastShakeInGoldenZone_; }
+
+	/// <summary>
+	/// このフレームで香りレベルが上がったか（UIポップ・振動用）
+	/// </summary>
+	bool HasAromaLeveledUp() const { return aromaLeveledUpThisFrame_; }
+
+	// -----------------------------------------------------
 	// ImGuiデバッグ表示
 	// -----------------------------------------------------
 
@@ -361,4 +400,12 @@ private:
 	LGF::VFX::EffectHandle ingredientSplashHandle_{};
 	LGF::VFX::EffectHandle envHandle_{};
 	float currentSteamIntensity_ = 0.0f; // 湯気の急激な消失を防ぐ平滑化・フェード値
+
+	// 見た目・UI・振動演出向け瞬間イベント・状態追跡
+	bool pendingJustShook_ = false;
+	bool justShookThisFrame_ = false;
+	float lastShakeIntensity_ = 0.0f;
+	bool lastShakeInGoldenZone_ = false;
+	int prevAromaLevel_ = 1;
+	bool aromaLeveledUpThisFrame_ = false;
 };

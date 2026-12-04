@@ -100,6 +100,13 @@ void CookingSystem::Reset()
 
 	isDebugPause_ = false;
 	isDebugForceCookingStation_ = false;
+
+	pendingJustShook_ = false;
+	justShookThisFrame_ = false;
+	lastShakeIntensity_ = 0.0f;
+	lastShakeInGoldenZone_ = false;
+	prevAromaLevel_ = GetAromaLevel();
+	aromaLeveledUpThisFrame_ = false;
 }
 
 void CookingSystem::Update(
@@ -111,6 +118,11 @@ void CookingSystem::Update(
 	if (deltaTime <= 0.0f) {
 		return;
 	}
+
+	// 今フレームの瞬間イベントフラグを確定・初期化
+	justShookThisFrame_ = pendingJustShook_;
+	pendingJustShook_ = false;
+	aromaLeveledUpThisFrame_ = false;
 
 	// デバッグ用強制フラグが有効な場合は強制的に調理場（コンロ前）にいる扱いにする
 	isCookingMode_ = isDebugForceCookingStation_ ? true : isCookingMode;
@@ -159,6 +171,11 @@ void CookingSystem::Update(
 
 	// パラメータを規定範囲内にクランプ
 	parameters_.ClampAll();
+
+	// 香りレベルアップの瞬間検知
+	int currentAromaLevel = GetAromaLevel();
+	aromaLeveledUpThisFrame_ = (currentAromaLevel > prevAromaLevel_);
+	prevAromaLevel_ = currentAromaLevel;
 
 	// 5. 調理状態（FriedRiceState）の更新と同期
 	if (boundFriedRice_) {
@@ -232,6 +249,8 @@ void CookingSystem::OnWokShake(WokShakeDirection direction, float intensity)
 {
 	if (intensity <= 0.0f) return;
 
+	bool inGolden = IsInGoldenZone();
+
 	// 鍋振り回数をカウント
 	parameters_.shakeCount++;
 
@@ -282,6 +301,11 @@ void CookingSystem::OnWokShake(WokShakeDirection direction, float intensity)
 
 	// パラメータをクランプ
 	parameters_.ClampAll();
+
+	// 瞬間イベント（振動・UI・カメラ等向け）を記録
+	pendingJustShook_ = true;
+	lastShakeIntensity_ = intensity;
+	lastShakeInGoldenZone_ = inGolden;
 
 	// 鍋振りSEの再生
 	PlayShakeSE(intensity);
@@ -868,6 +892,30 @@ bool CookingSystem::IsBurningAlert() const
 	return isHeating_ && (heatExposureTimer_ > config_.burnGraceTime * 0.8f) && (parameters_.temperature >= config_.burnStartTemp);
 }
 
+float CookingSystem::GetBurntRatio() const
+{
+	float failThreshold = std::max(config_.judge.burntFailThreshold, 1.0f);
+	return std::clamp(parameters_.burnt / failThreshold, 0.0f, 1.0f);
+}
+
+float CookingSystem::GetGoldenCookRatio() const
+{
+	if (parameters_.riceAmount <= 0.0f) {
+		return 0.0f;
+	}
+	float fluff = std::clamp(parameters_.fluffiness / 100.0f, 0.0f, 1.0f);
+	float umami = std::clamp(parameters_.umami / 100.0f, 0.0f, 1.0f);
+	return std::clamp(fluff * 0.7f + umami * 0.3f, 0.0f, 1.0f);
+}
+
+bool CookingSystem::IsInGoldenZone() const
+{
+	return (parameters_.riceAmount > 0.0f)
+		&& (parameters_.temperature >= config_.goldenZoneTempMin)
+		&& (parameters_.moisture >= config_.goldenZoneMoistMin)
+		&& (parameters_.moisture <= config_.goldenZoneMoistMax);
+}
+
 // =========================================================
 // ImGui デバッグ描画
 // =========================================================
@@ -925,6 +973,8 @@ void CookingSystem::DrawImGuiStatus()
 
 	// VFX/SE状態
 	ImGui::Text("VFX Steam: %.2f | Smoke: %.2f", GetSteamIntensity(), GetSmokeIntensity());
+	ImGui::Text("Visual: Golden[%.2f] Burnt[%.2f] GoldenZone[%s]",
+		GetGoldenCookRatio(), GetBurntRatio(), IsInGoldenZone() ? "YES" : "NO");
 	ImGui::Text("SE Stove: [%s] | Cooking: [%s] | Burning Alert: [%s]",
 		stoveSe_.IsPlaying() ? "PLAYING" : "off",
 		cookingSe_.IsPlaying() ? "PLAYING" : "off",
