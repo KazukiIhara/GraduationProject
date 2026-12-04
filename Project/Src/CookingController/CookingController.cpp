@@ -5,8 +5,8 @@
 
 #include "imgui.h"
 
-CookingController::CookingController(LGF::Physics::PhysicsWorld& physicsWorld) {
-	wok_ = std::make_unique<Wok>(physicsWorld);
+CookingController::CookingController(LGF::Physics::PhysicsWorld& physicsWorld, LGF::Physics::PhysicsParticleRenderGroupHandle riceRenderGroup) {
+	wok_ = std::make_unique<Wok>(physicsWorld, riceRenderGroup);
 	ladle_ = std::make_unique<Ladle>(physicsWorld);
 	cookingSystem_ = std::make_unique<CookingSystem>();
 	cookingSystem_->BindWok(wok_.get());
@@ -24,9 +24,13 @@ void CookingController::Update(
 	// 移動モード中のみ攻撃許可（料理中は不可）
 	ladle_->SetCanAttack(!isCookingMode);
 
-	// 調理中は固定位置
-	if (justEnteredCookingMode) {
-		wok_->SetBaseTransform({0.0f, 2.5f, 0.0f}, {0.0f, 0.0f, 0.0f}, true);
+	// 調理に入ると鍋と米をコンロ前へ移し、戦闘へ戻ると一緒に手元へ寄せる
+	const bool enteredCookingMode = isCookingMode && (justEnteredCookingMode || !wasCookingMode_);
+	const bool leftCookingMode = !isCookingMode && wasCookingMode_;
+	wasCookingMode_ = isCookingMode;
+	if (enteredCookingMode) {
+		wok_->SetBaseTransform({0.0f, 2.5f, 0.0f}, {0.0f, 0.0f, 0.0f});
+		wok_->BeginTransfer(true);
 		ladle_->SetBaseTransform({0.15f, 3.0f, -0.15f}, {-1.35f, 0.0f, -0.25f}, true);
 	// 調理中でなければ両手位置に追従
 	} else if (!isCookingMode) {
@@ -52,13 +56,17 @@ void CookingController::Update(
 				kLadleHandBaseRot.z
 			};
 
-			wok_->SetBaseTransform(wokTargetPos, wokTargetRot, false);
+			wok_->SetBaseTransform(wokTargetPos, wokTargetRot);
 			ladle_->SetBaseTransform(ladleTargetPos, ladleTargetRot, false);
 		} else {
 			// 従来のプレイヤー手元基準追従
-			wok_->SetBaseTransform(leftHandPos, {0.0f, playerRot.y, 0.0f}, false);
+			wok_->SetBaseTransform(leftHandPos, {0.0f, playerRot.y, 0.0f});
 			ladle_->SetBaseTransform(rightHandPos, {-1.35f, playerRot.y, -0.25f}, false);
 		}
+	}
+
+	if (leftCookingMode) {
+		wok_->BeginTransfer(false);
 	}
 
 	// 各調理器具の更新

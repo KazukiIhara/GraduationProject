@@ -19,7 +19,7 @@ public:
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	explicit CookingController(LGF::Physics::PhysicsWorld& physicsWorld);
+	CookingController(LGF::Physics::PhysicsWorld& physicsWorld, LGF::Physics::PhysicsParticleRenderGroupHandle riceRenderGroup);
 
 	/// <summary>
 	/// 更新処理
@@ -121,6 +121,8 @@ private:
 
 	// 調理シミュレーションシステム
 	std::unique_ptr<CookingSystem> cookingSystem_;
+
+	bool wasCookingMode_ = false;
 
 	// 直前の鍋振り状態（トリガー検知用）
 	bool prevWokShaking_ = false;
