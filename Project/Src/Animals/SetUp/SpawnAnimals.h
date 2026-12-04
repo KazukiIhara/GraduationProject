@@ -23,18 +23,24 @@ public:
 	/// </summary>
 	void Draw();
 
+	/// <summary>
+	/// 召喚処理(debug)
+	/// </summary>
+	void BornAnimalsDebug();
+
+	/// <summary>
+	/// 指定コライダーハンドルを持つ動物にダメージを与える
+	/// </summary>
+	/// <param name="hitCollider"></param>
+	/// <returns></returns>
+	bool DamageAnimalByCollider(LGF::Collision::ColliderHandle hitCollider);
+
 private:
 
 	/// <summary>
 	/// 召喚処理
 	/// </summary>
 	void BornAnimals();
-
-	/// <summary>
-	/// 召喚処理(debug)
-	/// </summary>
-	void BornAnimalsDebug();
-
 	
 	void RandomAnimalsClass(int a, std::random_device& device);
 

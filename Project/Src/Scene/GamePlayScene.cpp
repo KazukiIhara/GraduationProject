@@ -163,6 +163,7 @@ void GamePlayScene::Update() {
 	// 敵召喚マネージャー更新
 	spawnAnimals_->Update(player_->GetPosition());
 
+
 #pragma region プレイヤーの攻撃時コライダー（ごちゃつくけど楽なので一旦ここで）
 	#ifdef _DEBUG
 	isAttackRayActiveThisFrame_ = false;
@@ -184,8 +185,14 @@ void GamePlayScene::Update() {
 		const auto hit = CollisionManager::GetInstance()->RaycastClosest(
 			ray, 
 			kRayMaxDistance, 
-			{} // 判定を取るタグをここに追加（動物など）
+			{"Rabbit_body", "Boar_body", "Deer_body"} // 判定を取るタグをここに追加（動物など）
 		);
+
+		bool hitAnimal = false;
+		if (hit.has_value()) {
+			hitAnimal = spawnAnimals_->DamageAnimalByCollider(hit->collider);
+		}
+
 	#ifdef _DEBUG
 		isAttackRayActiveThisFrame_ = true;
 		attackRayStart_ = rayOrigin;
@@ -194,8 +201,8 @@ void GamePlayScene::Update() {
 			? (rayOrigin + forwardDir * hit->hit.distance) 
 			: (rayOrigin + forwardDir * kRayMaxDistance);
 		attackRayColor_ = hit.has_value() 
-			? Vector4 {0.2f, 1.0f, 0.2f, 1.0f} // ヒット時は緑
-		    : Vector4{1.0f, 0.2f, 0.2f, 1.0f}; // 未ヒット時は赤
+			? Vector4 {0.0f, 1.0f, 0.0f, 1.0f} // ヒット時は緑
+		    : Vector4{1.0f, 0.0f, 0.0f, 1.0f}; // 未ヒット時は赤
 	#endif
 	}
 
@@ -234,6 +241,7 @@ void GamePlayScene::Update() {
 	ingredientManager_->DrawImGuiDebug();
 	stageManager_->DrawImGuiDebug();
 	judgeManager_->DrawImGuiDebug();
+	spawnAnimals_->BornAnimalsDebug();
 
 	CollisionManager::GetInstance()->DrawImGuiDebug();
 	DrawScreenEffectDebugWindow();
