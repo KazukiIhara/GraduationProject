@@ -165,5 +165,7 @@ private:
 
 	float anticipationTime_ = 0.0f;
 
+	//倒した時に応じた具材モデルが出るようにする処理
+	std::string dropName_;
 };
 

@@ -1,0 +1,18 @@
+{
+  "modelName": {
+    "type": "String",
+    "value": "DeerMeet.gltf"
+  },
+  "parapara": {
+    "type": "Float",
+    "value": 1.0
+  },
+  "taste": {
+    "type": "Float",
+    "value": 0.800000011920929
+  },
+  "volume": {
+    "type": "Float",
+    "value": 1.600000023841858
+  }
+}

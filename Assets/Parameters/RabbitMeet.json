@@ -1,0 +1,18 @@
+{
+  "modelName": {
+    "type": "String",
+    "value": "RabbitMeet.gltf"
+  },
+  "parapara": {
+    "type": "Float",
+    "value": 0.25
+  },
+  "taste": {
+    "type": "Float",
+    "value": 0.5
+  },
+  "volume": {
+    "type": "Float",
+    "value": 1.5
+  }
+}

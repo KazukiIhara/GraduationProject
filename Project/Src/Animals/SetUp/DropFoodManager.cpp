@@ -1,6 +1,5 @@
 #include "DropFoodManager.h"
 
-#include "Animals/Rabbit/RabbitMeet.h"
 
 DropFoodManager* DropFoodManager::sInstance_ = nullptr;
 
@@ -28,11 +27,9 @@ void DropFoodManager::Draw() {
 	}
 }
 
-void DropFoodManager::ActivationDropFood(LGF::Vector3 position) {
-	std::unique_ptr<BaseDropFood> newDropFood;
-	
-	newDropFood = std::make_unique<RabbitMeet>();
-	newDropFood->Init(position);
+void DropFoodManager::ActivationDropFood(const LGF::Vector3& position, const std::string& name) {
+	std::unique_ptr<BaseDropFood> newDropFood = std::make_unique<BaseDropFood>();
+	newDropFood->Init(position,name);
 	dropFoods_.push_back(std::move(newDropFood));
 }
 
