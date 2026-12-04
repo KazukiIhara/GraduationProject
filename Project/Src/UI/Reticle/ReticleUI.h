@@ -26,6 +26,5 @@ private:
 
 	bool isDisplay_ = true; // Reticleの表示状態
 
-	 // プレイヤーのレベル状態
 };
 

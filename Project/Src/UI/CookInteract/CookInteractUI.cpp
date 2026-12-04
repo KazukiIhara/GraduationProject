@@ -23,7 +23,7 @@ void CookInteractUI::Update() {
 }
 
 void CookInteractUI::Draw() const {
-	// Reticleの描画
+	// UIの描画
 	if (isDisplay_) {
 		if (font2d_.IsValid()) {
 			font2d_.Draw(text_, kBasePosition, font2dDrawOptions_);

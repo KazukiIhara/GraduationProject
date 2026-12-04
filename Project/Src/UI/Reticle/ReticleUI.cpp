@@ -5,10 +5,6 @@
 
 using namespace LGF;
 
-namespace {
-	LGF::LevelPlayer levelPlayer_{ "Reticle.level.json" };
-}
-
 void ReticleUI::Initialize() {
 	// テクスチャの読み込み
 	texture_ = Texture("../Assets/Textures/Reticle.png");
@@ -28,15 +24,11 @@ void ReticleUI::Update() {
 	// 調理モードに応じて表示非表示を切り替える
 	player_->IsCookingMode() ? isDisplay_ = false : isDisplay_ = true;
 
-	levelPlayer_.Update();
-
 }
 
 void ReticleUI::Draw() const {
 	// Reticleの描画
 	if (isDisplay_) {
-		//sprite_.Draw();
-
-		levelPlayer_, Draw();
+		sprite_.Draw();
 	}
 }

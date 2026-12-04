@@ -24,6 +24,6 @@ private:
 	bool isDisplay_ = false; // 表示状態
 
 	const std::string_view text_ = "Aで調理場へ"; // 表示テキスト
-	const LGF::Vector2 kBasePosition = { 1280.0f * 0.5f, 720.0f * 0.5f + 200.0f }; // 基準位置（画面中央）
+	const LGF::Vector2 kBasePosition = { 1280.0f * 0.5f, 720.0f * 0.5f + 200.0f }; // 基準位置
 };
 
