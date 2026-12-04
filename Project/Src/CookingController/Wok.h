@@ -19,7 +19,7 @@ public:
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	explicit Wok(LGF::Physics::PhysicsWorld& physicsWorld);
+	Wok(LGF::Physics::PhysicsWorld& physicsWorld, LGF::Physics::PhysicsParticleRenderGroupHandle riceRenderGroup);
 
 	~Wok();
 
@@ -27,6 +27,11 @@ public:
 	/// 更新処理
 	/// </summary>
 	void Update();
+
+	/// <summary>
+	/// 米を鍋に載せたまま持ち替える
+	/// </summary>
+	void BeginTransfer(bool snapPosition);
 
 	/// <summary>
 	/// 描画処理
@@ -57,8 +62,10 @@ public:
 	/// </summary>
 	void TriggerShakeAnimation()
 	{
-		isAnimationPlaying_ = true;
-		animationTime_ = 0.0f;
+		if (transferTimeRemaining_ <= 0.0f) {
+			isAnimationPlaying_ = true;
+			animationTime_ = 0.0f;
+		}
 	}
 
 	/// <summary>
@@ -84,8 +91,7 @@ public:
 	/// </summary>
 	/// <param name="basePos"></param>
 	/// <param name="baseRot"></param>
-	/// <param name="snapImmediate"></param>
-	void SetBaseTransform(const LGF::Vector3& basePos, const LGF::Vector3& baseRot, bool snapImmediate = false);
+	void SetBaseTransform(const LGF::Vector3& basePos, const LGF::Vector3& baseRot);
 
 	/// <summary>
 	/// 鍋振り許可フラグの設定
@@ -94,6 +100,11 @@ public:
 	void SetCanShake(bool canShake) { canShake_ = canShake; }
 		 
 private:
+	/// <summary>
+	/// 持ち替え中の鍋と米を同じ量だけ移動させる
+	/// </summary>
+	void UpdateTransfer(float dt);
+
 	/// <summary>
 	/// 鍋の形状に物理オブジェクトを追従させる
 	/// </summary>
@@ -120,6 +131,13 @@ private:
 
 	LGF::Physics::PhysicsWorld* physicsWorld_ = nullptr;
 	LGF::Physics::KinematicObjectHandle physicsHandle_{};
+	LGF::Physics::PhysicsParticleRenderGroupHandle riceRenderGroup_{};
+
+	LGF::Vector3 transferStartPosition_{};
+	LGF::Vector3 transferStartRotation_{};
+	float transferDuration_ = 0.0f;
+	float transferTimeRemaining_ = 0.0f;
+	bool snapTransferPosition_ = false;
 
 	std::unique_ptr<Calibration> calibration_ = nullptr; // キャリブレーション
 
