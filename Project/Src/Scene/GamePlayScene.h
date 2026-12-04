@@ -57,7 +57,7 @@ private:
 	const float kMouseSensitivity = 0.25f; // マウス感度
 	const float kPitchLimit = 1.55f; // Pitchの回転制限
 
-	const float kRayMaxDistance = 6.0f; // プレイヤーの攻撃時リーチ
+	const float kRayMaxDistance = 15.0f; // プレイヤーの攻撃時リーチ
 
 	// =========================================================
 	// Member Variables
