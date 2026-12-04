@@ -1,10 +1,15 @@
 ﻿#include "Ladle.h"
 
-#include "algorithm"
+#include "Wok.h"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
 
 #include "imgui.h"
 #include "LGF/Input.h"
 #include "LGF/LGFMath.h"
+#include "LGF/Parameter.h"
 #include "LGF/System.h"
 
 #include "AppMath/AppMath.h"
@@ -17,10 +22,54 @@ namespace {
 
 	constexpr float kXboxTriggerThreshold = 0.5f;
 	constexpr float kXboxAcceleration = 1.0f;
+	constexpr const char* kLadleParameterFilePath = "../Assets/Parameters/Ladle.json";
+
+	struct LadleParameters {
+		Vector3 tipOffset;
+		float tipRadius;
+		float restitution;
+		float friction;
+		float stirRadius;
+		float stirHeight;
+		float stirTurnsPerSecond;
+	};
+
+	template <class T>
+	T ReadParameter(const ParameterDocument& document, const char* path) {
+		const auto value = document.Get<T>(path);
+		if (!value) {
+			throw std::runtime_error(std::string("Invalid ladle parameter: ") + path);
+		}
+		return *value;
+	}
+
+	LadleParameters LoadLadleParameters() {
+		ParameterDocument document;
+		const ParameterIoResult result = document.Load(kLadleParameterFilePath);
+		if (!result) {
+			throw std::runtime_error(result.message);
+		}
+
+		return LadleParameters{
+			.tipOffset = ReadParameter<Vector3>(document, "Shape/TipOffset"),
+			.tipRadius = ReadParameter<float>(document, "Shape/Radius"),
+			.restitution = ReadParameter<float>(document, "Material/Restitution"),
+			.friction = ReadParameter<float>(document, "Material/Friction"),
+			.stirRadius = ReadParameter<float>(document, "Stir/Radius"),
+			.stirHeight = ReadParameter<float>(document, "Stir/Height"),
+			.stirTurnsPerSecond = ReadParameter<float>(document, "Stir/TurnsPerSecond"),
+		};
+	}
+
+	const LadleParameters& GetLadleParameters() {
+		static const LadleParameters parameters = LoadLadleParameters();
+		return parameters;
+	}
 
 }
 
-Ladle::Ladle() { 
+Ladle::Ladle(Physics::PhysicsWorld& physicsWorld) :
+	physicsWorld_(physicsWorld) {
 	basePosition_ = kBasePosition; 
 	baseRotation_ = kBaseRotation;
 	position_ = basePosition_;
@@ -28,9 +77,12 @@ Ladle::Ladle() {
 }
 
 Ladle::~Ladle() {
+	if (physicsHandle_.IsValid()) {
+		physicsWorld_.RemoveKinematicObject(physicsHandle_);
+	}
 }
 
-void Ladle::Update() {
+void Ladle::Update(bool isCookingMode, const Wok& wok) {
 	justStartedAttack_ = false; // 攻撃開始判定は毎フレームリセット
 
 	const float dt = static_cast<float>(System::DeltaTime());
@@ -42,6 +94,10 @@ void Ladle::Update() {
 	if (canAttack_) {
 		AttackInput();
 	}
+	if (isCookingMode) {
+		isAttacking_ = false;
+		attackTimer_ = 0.0f;
+	}
 	UpdateAttack(dt);
 
 	// プレイヤーの向きから前方向ベクトルを算出
@@ -50,6 +106,43 @@ void Ladle::Update() {
 
 	Vector3 targetPos = basePosition_;
 	Vector3 targetRot = baseRotation_;
+
+	const bool isStirring = isCookingMode && IsStirInputPressed();
+	if (isStirring) {
+		const LadleParameters& parameters = GetLadleParameters();
+		stirAngle_ = std::fmod(
+			stirAngle_ + Math::TWO_PI * parameters.stirTurnsPerSecond * dt,
+			Math::TWO_PI);
+
+		// 鍋を振っている間も、先端の軌道を鍋の内側に合わせる
+		const Vector3 wokLocalTip = {
+			parameters.stirRadius * std::cos(stirAngle_),
+			parameters.stirHeight,
+			parameters.stirRadius * std::sin(stirAngle_),
+		};
+		const Matrix4x4 wokRotMat = Math::MakeRotateMatrix(Math::MakeQuaternion(wok.GetRotation()));
+		const Matrix4x4 ladleRotMat = Math::MakeRotateMatrix(Math::MakeQuaternion(targetRot));
+		const Vector3 tipPosition = wok.GetPosition() + Math::TransformNormal(wokLocalTip, wokRotMat);
+		targetPos = tipPosition - Math::TransformNormal(parameters.tipOffset, ladleRotMat);
+
+		if (!physicsHandle_.IsValid()) {
+			// 移動前の球を登録し、最初のフレームから物理側に移動量を渡す
+			physicsHandle_ = physicsWorld_.AddKinematicObject(
+				GetTipSphere(),
+				Physics::KinematicObjectOptions{
+					.material = {
+						.restitution = parameters.restitution,
+						.friction = parameters.friction,
+					},
+				});
+		}
+	} else {
+		stirAngle_ = 0.0f;
+		if (physicsHandle_.IsValid()) {
+			physicsWorld_.RemoveKinematicObject(physicsHandle_);
+			physicsHandle_ = {};
+		}
+	}
 
 	// モーション中のオフセット加算
 	if (isAttacking_) {
@@ -90,6 +183,10 @@ void Ladle::Update() {
 	const float lerpRate = isAttacking_ ? kAttackMotionLerpRate : 0.2f;
 	position_ = AppMath::Lerp(position_, targetPos, lerpRate);
 	rotation_ = AppMath::Lerp(rotation_, targetRot, lerpRate);
+
+	if (physicsHandle_.IsValid()) {
+		physicsWorld_.SetKinematicObjectShape(physicsHandle_, GetTipSphere());
+	}
 }
 
 void Ladle::Draw() const {
@@ -108,11 +205,10 @@ void Ladle::Draw() const {
 	}
 
 #ifdef _DEBUG
-	const LGF::Collision::Sphere tipSphere{
-		.center = GetTipWorldPosition(), 
-		.radius = kTipSphereRadius
-	};
-	DebugDraw::DrawSphere(tipSphere.center, tipSphere.radius, {0.0f, 1.0f, 0.0f, 1.0f});
+	if (physicsHandle_.IsValid()) {
+		const Collision::Sphere tipSphere = GetTipSphere();
+		DebugDraw::DrawSphere(tipSphere.center, tipSphere.radius, {0.0f, 1.0f, 0.0f, 1.0f});
+	}
 #endif
 }
 
@@ -216,7 +312,20 @@ void Ladle::UpdateAttack(float dt) {
 	}
 }
 
-LGF::Vector3 Ladle::GetTipWorldPosition() const { 
-	const Matrix4x4 rotMat = Math::MakeRotateMatrix(Math::MakeQuaternion(rotation_)); 
-	return position_ + Math::TransformNormal(kTipOffset, rotMat);
+bool Ladle::IsStirInputPressed() const {
+	const auto rightJoyCon = JoyCon::Right();
+	const auto xboxController = XboxController::Get();
+	return Mouse::Left.Press() ||
+		(rightJoyCon.has_value() && rightJoyCon->IsConnected() &&
+			rightJoyCon->Button(GamepadButtonCode::RightShoulder).Press()) ||
+		(xboxController.has_value() && xboxController->RightTrigger() >= kXboxTriggerThreshold);
+}
+
+Collision::Sphere Ladle::GetTipSphere() const {
+	const LadleParameters& parameters = GetLadleParameters();
+	const Matrix4x4 rotMat = Math::MakeRotateMatrix(Math::MakeQuaternion(rotation_));
+	return {
+		.center = position_ + Math::TransformNormal(parameters.tipOffset, rotMat),
+		.radius = parameters.tipRadius,
+	};
 }

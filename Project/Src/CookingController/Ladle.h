@@ -2,8 +2,9 @@
 
 #include "LGF/Graphics/Model.h"
 #include "LGF/Math/Vector3.h"
+#include "LGF/Physics.h"
 
-#include "Collision/CollisionManager.h"
+class Wok;
 
 // =========================================================
 // おたまクラス（右Joy-Con操作）
@@ -22,13 +23,16 @@ public:
 	// Public Methods
 	// =========================================================
 
-	Ladle();
+	explicit Ladle(LGF::Physics::PhysicsWorld& physicsWorld);
 	~Ladle();
+
+	Ladle(const Ladle&) = delete;
+	Ladle& operator=(const Ladle&) = delete;
 
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update();
+	void Update(bool isCookingMode, const Wok& wok);
 
 	/// <summary>
 	/// 描画処理
@@ -109,10 +113,15 @@ private:
 	void UpdateAttack(float dt);
 
 	/// <summary>
-	/// 先端のワールド座標を取得（先端コライダー用）
+	/// かき混ぜ操作の入力判定
+	/// </summary>
+	bool IsStirInputPressed() const;
+
+	/// <summary>
+	/// 先端の球コライダーをワールド座標で取得
 	/// </summary>
 	/// <returns></returns>
-	LGF::Vector3 GetTipWorldPosition() const;
+	LGF::Collision::Sphere GetTipSphere() const;
 
 private:
 	// =========================================================
@@ -125,10 +134,6 @@ private:
 	// 動作用パラメーター
 	const float kMaxForwardLimit = 0.4f; // 前方向の移動限界
 	const float kMaxBackwardLimit = -0.4f; // 後方向の移動限界
-
-	// おたまの先端コライダー用パラメーター
-	const LGF::Vector3 kTipOffset = {0.0f, 0.0f, 0.0f}; // 先端のオフセット
-	const float kTipSphereRadius = 0.35f; // 先端の半径
 
 	// 攻撃モーション用パラメーター
 	const float kAttackDuration = 0.35f; // 1回あたりの振りモーション（秒）
@@ -152,6 +157,10 @@ private:
 	LGF::Model model_{ "../Assets/Models/ladle.gltf" }; // モデル
 	LGF::Vector3 position_{}; // 現在の位置
 	LGF::Vector3 rotation_{}; // 現在の回転
+
+	LGF::Physics::PhysicsWorld& physicsWorld_;
+	LGF::Physics::KinematicObjectHandle physicsHandle_{};
+	float stirAngle_ = 0.0f; // 鍋の中を回る角度
 
 	LGF::Vector3 basePosition_{0.0f, 0.0f, 0.0f}; // ベース位置
 	LGF::Vector3 baseRotation_{0.0f, 0.0f, 0.0f}; // ベース回転

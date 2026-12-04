@@ -7,7 +7,7 @@
 
 CookingController::CookingController(LGF::Physics::PhysicsWorld& physicsWorld) {
 	wok_ = std::make_unique<Wok>(physicsWorld);
-	ladle_ = std::make_unique<Ladle>();
+	ladle_ = std::make_unique<Ladle>(physicsWorld);
 	cookingSystem_ = std::make_unique<CookingSystem>();
 	cookingSystem_->BindWok(wok_.get());
 
@@ -63,7 +63,7 @@ void CookingController::Update(
 
 	// 各調理器具の更新
 	wok_->Update();
-	ladle_->Update();
+	ladle_->Update(isCookingMode, *wok_);
 
 	float dt = static_cast<float>(LGF::System::DeltaTime());
 
