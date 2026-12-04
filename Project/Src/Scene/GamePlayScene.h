@@ -11,6 +11,7 @@
 #include "Cooking/IngredientManager.h"
 #include "Stage/StageManager.h"
 #include "judge/JudgeManager.h"
+#include "Animals/SetUp/SpawnAnimals.h"
 
 // =========================================================
 // ゲームプレイシーンクラス
@@ -54,6 +55,8 @@ private:
 	const float kStickSensitivity = 2.5f; // スティック感度
 	const float kMouseSensitivity = 0.25f; // マウス感度
 	const float kPitchLimit = 1.55f; // Pitchの回転制限
+
+	const float kRayMaxDistance = 15.0f; // プレイヤーの攻撃時リーチ
 
 	// =========================================================
 	// Member Variables
@@ -171,9 +174,18 @@ private:
 	// 審査員マネージャー
 	std::unique_ptr<JudgeManager> judgeManager_;
 
+	// 敵召喚処理(マネージャー)
+	std::unique_ptr<SpawnAnimals> spawnAnimals_;
+
 	// マウス入力による視点操作の有効状態
 	bool isMouseCameraEnabled_ = false;
 	// カメラのプレイヤー追従の有効状態
 	bool isCameraFollowEnabled_ = false;
+
+	// プレイヤーの攻撃判定用
+	bool isAttackRayActiveThisFrame_ = false; // 攻撃判定発生時フラグ
+	mutable LGF::Vector3 attackRayStart_ = {0.0f, 0.0f, 0.0f};
+	mutable LGF::Vector3 attackRayEnd_ = {0.0f, 0.0f, 0.0f};
+	mutable LGF::Vector4 attackRayColor_ = {1.0f, 0.2f, 0.2f, 1.0f};
 };
 

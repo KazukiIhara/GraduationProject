@@ -25,11 +25,15 @@ public:
 	/// 更新処理
 	/// </summary>
 	void Update(
-	    bool isCookingMode = true, 
+		bool isCookingMode = true, 
 		bool justEnteredCookingMode = false, 
 		const LGF::Vector3& leftHandPos = {0.0f, 2.5f, 0.0f}, 
 		const LGF::Vector3& rightHandPos = {0.15f, 3.0f, -0.15f},
-	    const LGF::Vector3& playerRot = {0.0f, 0.0f, 0.0f}
+	    const LGF::Vector3& playerRot = {0.0f, 0.0f, 0.0f}, 
+		bool useCameraFollow = false, 
+		const LGF::Vector3& cameraPos = {0.0f, 0.0f, 0.0f}, 
+		float cameraYaw = 0.0f,
+	    float cameraPitch = 0.0f
 	);
 
 	/// <summary>
@@ -140,6 +144,18 @@ public:
 
 private:
 	// =========================================================
+	// Constants
+	// =========================================================
+
+	// カメラ基準のローカルオフセット（画面上で左右・奥行き・高さの相対位置を維持したい場合に調整）
+	const LGF::Vector3 kCameraWokLocalOffset = {-1.4f, -1.0f, 3.2f};
+	const LGF::Vector3 kCameraLadleLocalOffset = {0.6f, -0.6f, 3.8f};
+
+	// 視点正面時の手持ち基本角度
+	const LGF::Vector3 kWokHandBaseRot = {-0.25f, 0.0f, 0.0f};
+	const LGF::Vector3 kLadleHandBaseRot = {-2.0f, 0.0f, -0.25f};
+
+	// =========================================================
 	// Member Variables
 	// =========================================================
 
@@ -153,7 +169,5 @@ private:
 	// 直前の鍋振り状態（トリガー検知用）
 	bool prevWokShaking_ = false;
 	float prevLadleOffsetZ_ = 0.0f;
-
-
 };
 

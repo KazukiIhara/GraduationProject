@@ -85,3 +85,8 @@ void DebugDraw::DrawSphere(const LGF::Vector3& center, float radius, const LGF::
 		}
     }
 }
+
+void DebugDraw::DrawLine(const LGF::Vector3& start, const LGF::Vector3& end, const LGF::Vector4& color) { 
+    LGF::Matrix4x4 identity = LGF::Math::Identity4x4(); 
+    LGF::Line3D(start, end).Draw(identity, color);
+}

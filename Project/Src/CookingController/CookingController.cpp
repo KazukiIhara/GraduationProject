@@ -3,9 +3,11 @@
 #include <cmath>
 #include "LGF/System.h"
 
+#include "imgui.h"
+
 CookingController::CookingController(LGF::Physics::PhysicsWorld& physicsWorld) {
 	wok_ = std::make_unique<Wok>(physicsWorld);
-	ladle_ = std::make_unique<Ladle>();
+	ladle_ = std::make_unique<Ladle>(physicsWorld);
 	cookingSystem_ = std::make_unique<CookingSystem>();
 	cookingSystem_->BindWok(wok_.get());
 
@@ -14,9 +16,13 @@ CookingController::CookingController(LGF::Physics::PhysicsWorld& physicsWorld) {
 }
 
 void CookingController::Update(
-    bool isCookingMode, bool justEnteredCookingMode, const LGF::Vector3& leftHandPos, const LGF::Vector3& rightHandPos,const LGF::Vector3& playerRot) {
+    bool isCookingMode, bool justEnteredCookingMode, const LGF::Vector3& leftHandPos, const LGF::Vector3& rightHandPos,
+    const LGF::Vector3& playerRot, bool useCameraFollow, const LGF::Vector3& cameraPos, float cameraYaw, float cameraPitch) {
+	
 	// 料理モード中のみ鍋振り許可（移動中は不可）
 	wok_->SetCanShake(isCookingMode);
+	// 移動モード中のみ攻撃許可（料理中は不可）
+	ladle_->SetCanAttack(!isCookingMode);
 
 	// 調理中は固定位置
 	if (justEnteredCookingMode) {
@@ -24,13 +30,40 @@ void CookingController::Update(
 		ladle_->SetBaseTransform({0.15f, 3.0f, -0.15f}, {-1.35f, 0.0f, -0.25f}, true);
 	// 調理中でなければ両手位置に追従
 	} else if (!isCookingMode) {
-		wok_->SetBaseTransform(leftHandPos, {0.0f, playerRot.y, 0.0f}, false);
-		ladle_->SetBaseTransform(rightHandPos, {-1.35f, playerRot.y, -0.25f}, false);
+		if (useCameraFollow) {
+			// カメラのPitch・Yawからカメラ回転行列を作成
+			const LGF::Matrix4x4 pitchMat = LGF::Math::MakeRotateXMatrix(cameraPitch);
+			const LGF::Matrix4x4 yawMat = LGF::Math::MakeRotateYMatrix(cameraYaw);
+			const LGF::Matrix4x4 cameraRotMat = pitchMat * yawMat;
+
+			// ローカルオフセットをカメラの向きで回転し、位置関係を維持したままワールド座標へ
+			const LGF::Vector3 wokTargetPos = cameraPos + LGF::Math::TransformNormal(kCameraWokLocalOffset, cameraRotMat);
+			const LGF::Vector3 ladleTargetPos = cameraPos + LGF::Math::TransformNormal(kCameraLadleLocalOffset, cameraRotMat);
+
+			// カメラの向きを手持ち角度に反映
+			const LGF::Vector3 wokTargetRot = {
+				kWokHandBaseRot.x + cameraPitch,
+				kWokHandBaseRot.y + cameraYaw,
+				kWokHandBaseRot.z
+			};
+			const LGF::Vector3 ladleTargetRot = {
+				kLadleHandBaseRot.x + cameraPitch,
+				kLadleHandBaseRot.y + cameraYaw,
+				kLadleHandBaseRot.z
+			};
+
+			wok_->SetBaseTransform(wokTargetPos, wokTargetRot, false);
+			ladle_->SetBaseTransform(ladleTargetPos, ladleTargetRot, false);
+		} else {
+			// 従来のプレイヤー手元基準追従
+			wok_->SetBaseTransform(leftHandPos, {0.0f, playerRot.y, 0.0f}, false);
+			ladle_->SetBaseTransform(rightHandPos, {-1.35f, playerRot.y, -0.25f}, false);
+		}
 	}
 
 	// 各調理器具の更新
 	wok_->Update();
-	ladle_->Update();
+	ladle_->Update(isCookingMode, *wok_);
 
 	float dt = static_cast<float>(LGF::System::DeltaTime());
 

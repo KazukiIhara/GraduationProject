@@ -22,4 +22,12 @@ public:
 	/// <param name="sphere"></param>
 	/// <param name="color"></param>
 	static void DrawSphere(const LGF::Vector3& center, float radius, const LGF::Vector4& color, int segments = 16);
+
+	/// <summary>
+	/// Lineの描画
+	/// </summary>
+	/// <param name="start"></param>
+	/// <param name="end"></param>
+	/// <param name="color"></param>
+	static void DrawLine(const LGF::Vector3& start, const LGF::Vector3& end, const LGF::Vector4& color);
 };
