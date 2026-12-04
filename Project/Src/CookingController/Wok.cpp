@@ -19,13 +19,14 @@ namespace {
 	constexpr float kTiltAngle = 0.4f;
 	constexpr float kXboxTriggerThreshold = 0.5f;
 
-	struct WokPhysicsParameters {
+	struct WokParameters {
 		Vector3 outerApexOffset;
 		float outerRadius;
 		float innerRadius;
 		float height;
 		float restitution;
 		float friction;
+		float transferDuration;
 	};
 
 	template <class T>
@@ -37,32 +38,34 @@ namespace {
 		return *value;
 	}
 
-	WokPhysicsParameters LoadWokPhysicsParameters() {
+	WokParameters LoadWokParameters() {
 		ParameterDocument document;
 		const ParameterIoResult result = document.Load(kWokParameterFilePath);
 		if (!result) {
 			throw std::runtime_error(result.message);
 		}
 
-		return WokPhysicsParameters{
+		return WokParameters{
 			.outerApexOffset = ReadParameter<Vector3>(document, "Shape/OuterApexOffset"),
 			.outerRadius = ReadParameter<float>(document, "Shape/OuterRadius"),
 			.innerRadius = ReadParameter<float>(document, "Shape/InnerRadius"),
 			.height = ReadParameter<float>(document, "Shape/Height"),
 			.restitution = ReadParameter<float>(document, "Material/Restitution"),
 			.friction = ReadParameter<float>(document, "Material/Friction"),
+			.transferDuration = std::max(0.001f, document.GetOr<float>("Transfer/Duration", 0.3f)),
 		};
 	}
 
-	const WokPhysicsParameters& GetWokPhysicsParameters() {
-		static const WokPhysicsParameters parameters = LoadWokPhysicsParameters();
+	const WokParameters& GetWokParameters() {
+		static const WokParameters parameters = LoadWokParameters();
 		return parameters;
 	}
 
 }
 
-Wok::Wok(Physics::PhysicsWorld& physicsWorld) :
-	physicsWorld_(&physicsWorld) {
+Wok::Wok(Physics::PhysicsWorld& physicsWorld, Physics::PhysicsParticleRenderGroupHandle riceRenderGroup) :
+	physicsWorld_(&physicsWorld),
+	riceRenderGroup_(riceRenderGroup) {
 	basePosition_ = kBasePosition;
 	baseRotation_ = kBaseRotation;
 	position_ = basePosition_;
@@ -70,7 +73,8 @@ Wok::Wok(Physics::PhysicsWorld& physicsWorld) :
 
 	calibration_ = std::make_unique<Calibration>();
 
-	const WokPhysicsParameters& parameters = GetWokPhysicsParameters();
+	const WokParameters& parameters = GetWokParameters();
+	transferDuration_ = parameters.transferDuration;
 	physicsHandle_ = physicsWorld_->AddKinematicObject(
 		Collision::SphericalShellCap{},
 		Physics::KinematicObjectOptions{
@@ -90,6 +94,12 @@ Wok::~Wok() {
 }
 
 void Wok::Update() {
+	const float dt = static_cast<float>(System::DeltaTime());
+	if (transferTimeRemaining_ > 0.0f) {
+		UpdateTransfer(dt);
+		return;
+	}
+
 	const auto xboxController = XboxController::Get();
 	const bool isXboxShakeTriggered = xboxController.has_value() &&
 		xboxController->LeftTrigger() >= kXboxTriggerThreshold;
@@ -115,7 +125,7 @@ void Wok::Update() {
 		const float pi = 3.14159265f;
 
 		// アニメーション時間を加算
-		animationTime_ += static_cast<float>(System::DeltaTime());
+		animationTime_ += dt;
 
 		// 進行度を0.0～1.0に制限
 		float progress = animationTime_ / animationDuration_;
@@ -149,6 +159,34 @@ void Wok::Update() {
 		rotation_ = AppMath::Lerp(rotation_, baseRotation_, kFollowLerpRate);
 	}
 
+	UpdatePhysicsShape();
+}
+
+void Wok::BeginTransfer(bool snapPosition) {
+	transferStartPosition_ = position_;
+	transferStartRotation_ = rotation_;
+	transferTimeRemaining_ = transferDuration_;
+	snapTransferPosition_ = snapPosition;
+	isAnimationPlaying_ = false;
+	animationTime_ = 0.0f;
+}
+
+void Wok::UpdateTransfer(float dt) {
+	const float remainingTime = std::max(transferTimeRemaining_ - dt, 0.0f);
+	const float progress = 1.0f - remainingTime / transferDuration_;
+	const float blend = progress * progress * (3.0f - 2.0f * progress);
+	const Vector3 nextPosition = snapTransferPosition_ ? basePosition_ : AppMath::Lerp(transferStartPosition_, basePosition_, blend);
+	const Vector3 offset = nextPosition - position_;
+
+	// 回転を反映する前に、現在の鍋の内側にいる米を鍋と一緒に移動する
+	if (nextPosition != position_ &&
+		!physicsWorld_->TranslateKinematicSphericalShellCap(physicsHandle_, riceRenderGroup_, offset)) {
+		return;
+	}
+
+	transferTimeRemaining_ = remainingTime;
+	position_ = nextPosition;
+	rotation_ = AppMath::Lerp(transferStartRotation_, baseRotation_, blend);
 	UpdatePhysicsShape();
 }
 
@@ -193,14 +231,9 @@ Vector3 Wok::GetRiceSpawnPosition() const {
 		rotationMatrix);
 }
 
-void Wok::SetBaseTransform(const LGF::Vector3& basePos, const LGF::Vector3& baseRot, bool snapImmediate) {
+void Wok::SetBaseTransform(const LGF::Vector3& basePos, const LGF::Vector3& baseRot) {
 	basePosition_ = basePos;
 	baseRotation_ = baseRot;
-	if (snapImmediate) {
-		position_ = basePosition_;
-		rotation_ = baseRotation_;
-		UpdatePhysicsShape();
-	}
 }
 
 void Wok::UpdatePhysicsShape() {
@@ -208,7 +241,7 @@ void Wok::UpdatePhysicsShape() {
 		return;
 	}
 
-	const WokPhysicsParameters& parameters = GetWokPhysicsParameters();
+	const WokParameters& parameters = GetWokParameters();
 	const Matrix4x4 rotationMatrix = Math::MakeRotateMatrix(
 		Math::MakeQuaternion(rotation_));
 	const Vector3 outerApex = position_ + Math::TransformNormal(

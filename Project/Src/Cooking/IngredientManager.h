@@ -38,6 +38,11 @@ public:
 	CookingFriedRice& GetCookingFriedRice();
 
 	/// <summary>
+	/// 米粒の描画グループを取得
+	/// </summary>
+	LGF::Physics::PhysicsParticleRenderGroupHandle GetRiceRenderGroup() const { return riceRenderGroup_; }
+
+	/// <summary>
 	/// 食材を追加（CookingFriedRiceに登録）
 	/// </summary>
 	void AddIngredient(IngredientType type, float amount = 1.0f);

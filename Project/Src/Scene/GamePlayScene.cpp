@@ -67,8 +67,8 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	        .objectHandle = {1u, 1u},
 	   });
 
-	cookingController_ = std::make_unique<CookingController>(physicsWorld1_);
 	ingredientManager_ = std::make_unique<IngredientManager>(physicsWorld1_);
+	cookingController_ = std::make_unique<CookingController>(physicsWorld1_, ingredientManager_->GetRiceRenderGroup());
 
 	stageManager_ = std::make_unique<StageManager>("../Assets/Stages/stage.json", physicsWorld1_, physicsWorld2_);
 
