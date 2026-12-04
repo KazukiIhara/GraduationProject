@@ -783,7 +783,7 @@ void CookingSystem::UpdateVFX(float deltaTime)
 		float s = 1.0f/*config_.vfxEnvScale*/;
 		LGF::Transform3D tf{
 			.scale = { s, s, s },
-			.translation = wokBase + LGF::Vector3{ 0.0f, config_.vfxWokOffsetY, 0.0f },
+			.translation = LGF::Vector3{ 0.0f, 0.0f, 0.0f },
 		};
 		if (!effectWorld_.IsPlaying(envHandle_))
 		{
