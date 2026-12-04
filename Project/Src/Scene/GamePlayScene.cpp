@@ -79,6 +79,7 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	uiManager_ = std::make_unique<UIManager>();
 	uiManager_->Initialize();
 	uiManager_->SetPlayer(player_.get());
+	uiManager_->SetJudgeMan(judgeManager_->GetJudgeMan());
 
 	// 中華レンジの配置位置を調理システムの火元位置に同期
 	cookingController_->GetCookingSystem().SetHeatSourcePosition(stageManager_->GetChineseRangePosition());

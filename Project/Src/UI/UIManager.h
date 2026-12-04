@@ -4,10 +4,12 @@
 #include "CookEnd/CookEndUI.h"
 #include "OperationAction/OperationActionUI.h"
 #include "OperationCook/OperationCookUI.h"
+#include "CanTalk/CanTalkUI.h"
 
 #include <memory>
 
 class Player;
+class JudgeMan;
 
 //UI全てを管理するクラス
 class UIManager
@@ -25,8 +27,10 @@ public:
 	CookEndUI* GetCookEndUI() const { return cookEndUI_.get(); }
 	OperationActionUI* GetOperationActionUI() const { return operationActionUI_.get(); }
 	OperationCookUI* GetOperationCookUI() const { return operationCookUI_.get(); }
+	CanTalkUI* GetCanTalkUI() const { return canTalkUI_.get(); }
 
 	void SetPlayer(Player* player);
+	void SetJudgeMan(JudgeMan* judgeMan);
 
 private:
 
@@ -35,5 +39,6 @@ private:
 	std::unique_ptr<CookEndUI> cookEndUI_;
 	std::unique_ptr<OperationActionUI> operationActionUI_;
 	std::unique_ptr<OperationCookUI> operationCookUI_;
+	std::unique_ptr<CanTalkUI> canTalkUI_;
 };
 

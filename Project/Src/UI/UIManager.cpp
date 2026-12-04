@@ -11,6 +11,8 @@ void UIManager::Initialize() {
 	operationActionUI_->Initialize();
 	operationCookUI_ = std::make_unique<OperationCookUI>();
 	operationCookUI_->Initialize();
+	canTalkUI_ = std::make_unique<CanTalkUI>();
+	canTalkUI_->Initialize();
 }
 
 void UIManager::Update() {
@@ -19,6 +21,7 @@ void UIManager::Update() {
 	cookEndUI_->Update();
 	operationActionUI_->Update();
 	operationCookUI_->Update();
+	canTalkUI_->Update();
 }
 
 void UIManager::Draw() const {
@@ -27,6 +30,7 @@ void UIManager::Draw() const {
 	cookEndUI_->Draw();
 	operationActionUI_->Draw();
 	operationCookUI_->Draw();
+	canTalkUI_->Draw();
 }
 
 void UIManager::SetPlayer(Player* player) {
@@ -35,4 +39,8 @@ void UIManager::SetPlayer(Player* player) {
 	cookEndUI_->SetPlayer(player);
 	operationActionUI_->SetPlayer(player);
 	operationCookUI_->SetPlayer(player);
+}
+
+void UIManager::SetJudgeMan(JudgeMan* judgeMan) {
+	canTalkUI_->SetJudgeMan(judgeMan);
 }

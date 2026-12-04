@@ -45,7 +45,7 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera, Co
 		// プレイヤーが一定距離以内にいる場合、審査員の状態をTalkingに切り替える
 		if (distance <= talkDistance_) {
 			// 会話可能UIを表示
-			message_->SetIsTalkUIVisible(true);
+			isNearJudgeMan_ = true;
 
 			// SpaceまたはXbox Aボタンで会話開始
 			if (isTalkTriggered) {
@@ -101,7 +101,7 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera, Co
 			}
 		}
 		else {
-			message_->SetIsTalkUIVisible(false);
+			isNearJudgeMan_ = false;
 		}
 	}
 	// 審査員がTalking状態のとき

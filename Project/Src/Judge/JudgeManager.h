@@ -35,6 +35,8 @@ public:
 	/// </summary>
 	void DrawImGuiDebug();
 
+	JudgeMan* GetJudgeMan() const { return man_.get(); }
+
 private:
 	// =========================================================
 	// Member Variables

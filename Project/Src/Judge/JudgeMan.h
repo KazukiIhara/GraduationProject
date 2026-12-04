@@ -49,7 +49,10 @@ public:
 	/// 最後に審査した評価結果を取得
 	/// </summary>
 	const CookingParameters::JudgeEvaluation& GetLatestEvaluation() const { return latestEvaluation_; }
+	
 	bool HasEvaluation() const { return hasEvaluation_; }
+
+	bool GetIsNearJudgeMan() const { return isNearJudgeMan_; }
 
 private:
 	// =========================================================
@@ -94,5 +97,7 @@ private:
 	// 最新の評価結果
 	CookingParameters::JudgeEvaluation latestEvaluation_{};
 	bool hasEvaluation_ = false;
+
+	bool isNearJudgeMan_ = false; // 審査員の範囲内にいるか
 };
 
