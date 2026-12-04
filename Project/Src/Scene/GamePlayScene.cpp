@@ -10,6 +10,7 @@
 #include "Collision/CollisionManager.h"
 #include "Input/XboxController.h"
 #include "DebugDraw/DebugDraw.h"
+#include "Animals/SetUp/DropFoodManager.h"
 
 using namespace LGF;
 
@@ -162,6 +163,7 @@ void GamePlayScene::Update() {
 	judgeManager_->Update(player_.get(), camera_, &cookingController_->GetCookingSystem());
 	// 敵召喚マネージャー更新
 	spawnAnimals_->Update(player_->GetPosition());
+	DropFoodManager::GetInstance()->Update();
 
 #pragma region プレイヤーの攻撃時コライダー（ごちゃつくけど楽なので一旦ここで）
 	#ifdef _DEBUG
@@ -259,6 +261,7 @@ void GamePlayScene::Draw() const {
 	judgeManager_->Draw();
 	// 敵召喚マネージャーの描画
 	spawnAnimals_->Draw();
+	DropFoodManager::GetInstance()->Draw();
 
 #ifdef _DEBUG
 	if (isAttackRayActiveThisFrame_) {

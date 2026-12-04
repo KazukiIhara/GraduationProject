@@ -23,7 +23,7 @@ public:
 	/// 倒した後、食材が出る
 	/// </summary>
 	/// <param name="position">倒した動物の位置</param>
-	void ActivationDropFood(LGF::Vector3 position);
+	void ActivationDropFood(const LGF::Vector3& position, const std::string& name);
 
 
 private:
