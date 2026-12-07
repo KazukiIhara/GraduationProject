@@ -6,6 +6,7 @@
 
 namespace ConversationData {
 
+	// 通常時の会話データ
     inline const std::unordered_map<std::string, std::vector<std::string_view>> demos = {
         {
             "demoA", {
@@ -29,6 +30,36 @@ namespace ConversationData {
         }
     };
 
+	// プレイヤーが話を中断したときの会話データ
+	inline const std::unordered_map<std::string, std::vector<std::string_view>> interrupted = {
+		{
+			"interruptedA", {
+				"何をそう焦る！"
+			}
+		},
+		{
+			"interruptedB", {
+				"話の途中でどこへ行く！"
+			}
+		},
+		{
+			"interruptedC", {
+				"失礼なやつめ！"
+			}
+		}
+	};
+
+	// 審査導入の会話データ
+	inline const std::unordered_map<std::string, std::vector<std::string_view>> introduction = {
+		{
+			"introductionA", {
+				"ほう、チャーハンを持ってきたか",
+				"早速いただくとしよう"
+			}
+		}
+	};
+
+	// 評価結果の会話データ
 	inline const std::unordered_map<std::string, std::vector<std::string_view>> rating = {
 		{
 			"rateS", {

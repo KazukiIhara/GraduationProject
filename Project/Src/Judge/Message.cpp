@@ -35,6 +35,15 @@ void Message::Update(const LGF::DebugCamera3D& camera) {
 	// トランスフォームの更新
 	UpdateTransform(camera);
 
+	// メッセージの進行方法が時間経過の場合、一定時間経過で会話を進める
+	if (advanceType_ == AdvanceType::Time) {
+		// アニメーションタイマーの更新
+		advanceTimer_ += static_cast<float>(System::DeltaTime());
+		if (advanceTimer_ >= kAdvanceTime_) {
+			advanceTimer_ = 0.0f;
+			Next();
+		}
+	}
 }
 
 void Message::Draw() const {
@@ -58,9 +67,12 @@ void Message::Draw() const {
 void Message::DrawImGuiDebug() {
 }
 
-void Message::RegisterConversationData(const std::vector<std::string_view>& conversationData)
+void Message::RegisterConversationData(const std::vector<std::string_view>& conversationData, AdvanceType advanceType)
 {
+	//会話データの登録
 	conversationData_ = conversationData;
+	//会話の進行方法の設定
+	advanceType_ = advanceType;
 
 	//インデックスをリセット
 	currentConversationIndex_ = 0;

@@ -33,62 +33,42 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 			xboxController->Button(GamepadButtonCode::South).Trigger());
 
 	// 審査員がIdle状態のとき
-	if (state_ == JudgeManState::JudgeManState_Idle) {
+	if (state_ == JudgeManState::Idle) {
 		// プレイヤーの位置を取得
 		LGF::Vector3 playerPos = player->GetPosition();
 
 		// プレイヤーと審査員の距離を計算
 		float distance = Math::Length(playerPos - position_);
 
-		// プレイヤーが一定距離以内にいる場合、審査員の状態をTalkingに切り替える
+		// プレイヤーが一定距離以内にいる場合
 		if (distance <= talkDistance_) {
 			// 会話可能UIを表示
 			isNearJudgeMan_ = true;
 
-			// SpaceまたはXbox Aボタンで会話開始
+			// CキーまたはXbox Aボタンで会話開始
 			if (isTalkTriggered) {
 				// メッセージを表示
 				message_->SetIsDisplay(true);
-				// 審査員の状態をTalkingに切り替える
-				state_ = JudgeManState::JudgeManState_Talking;
 				// アニメーションを切り替える
 				modelAnimator_.Play("Conversation", opt);
 
-				// ランクに応じて会話内容を切り替える
-				std::string selectedGroup = "";
-				bool isEvaluationAvailable = false;		//評価結果があるかどうか
-				switch (grade_) {
-				case CookingParameters::JudgeGrade::None:
-					isEvaluationAvailable = false;
-					break;
-				case CookingParameters::JudgeGrade::S_Rank: // Sランク（絶品・黄金炒飯）
-					selectedGroup = "rateS";
-					isEvaluationAvailable = true;
-					break;
-				case CookingParameters::JudgeGrade::A_Rank:   // Aランク（美味）
-					selectedGroup = "rateA";
-					isEvaluationAvailable = true;
-					break;
-				case CookingParameters::JudgeGrade::B_Rank:  // Bランク（合格）
-					selectedGroup = "rateB";
-					isEvaluationAvailable = true;
-					break;
-				case CookingParameters::JudgeGrade::C_Rank:  // Cランク（不合格・焦げ）
-					selectedGroup = "rateC";
-					isEvaluationAvailable = true;
-					break;
-				default:
-					break;
-				}
+				// 審査するかしないかの判定
+				if (grade_ != CookingParameters::JudgeGrade::None) {
+					// 審査員の状態をJP_Introductionに切り替える
+					state_ = JudgeManState::JP_Introduction;
 
-				if (isEvaluationAvailable) {
-					if (ConversationData::rating.count(selectedGroup))
+					// 導入会話
+					if (ConversationData::introduction.count("introductionA"))
 					{
-						message_->RegisterConversationData({ ConversationData::rating.at(selectedGroup) });
+						message_->RegisterConversationData({ ConversationData::introduction.at("introductionA") });
 					}
 				}
 				else {
+					// 審査員の状態をTalkingに切り替える
+					state_ = JudgeManState::Talking;
+
 					// デフォルト会話
+					std::string selectedGroup = "";
 					std::vector<std::string> group = { "demoA", "demoB", "demoC" };
 					std::random_device seedGenerator;
 					std::mt19937 randomEngine(seedGenerator());
@@ -106,28 +86,75 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 		}
 	}
 	// 審査員がTalking状態のとき
-	else if (state_ == JudgeManState::JudgeManState_Talking) {
+	else if (state_ == JudgeManState::Talking) {
 		// 会話を進める処理
 		if (isTalkTriggered) {
 			if (!message_->Next()) {
 				// 会話が終了した場合、審査員の状態をIdleに切り替える
-				state_ = JudgeManState::JudgeManState_Idle;
+				state_ = JudgeManState::Idle;
 				// アニメーションを切り替える
 				modelAnimator_.Play("Idle", opt);
 				// メッセージを非表示にする
 				message_->SetIsDisplay(false);
 			}
 		}
+		// 会話中にプレイヤーが離れた場合、審査員の状態をIdleに切り替える
+		LGF::Vector3 playerPos = player->GetPosition();
+		float distance = Math::Length(playerPos - position_);
+		if (distance > talkDistance_) {
+			state_ = JudgeManState::Idle;
+			modelAnimator_.Play("Idle", opt);
+			message_->SetIsDisplay(true);
+			// 専用のセリフを表示する
+			std::string selectedGroup = "";
+			std::vector<std::string> group = { "interruptedA", "interruptedB", "interruptedC" };
+			std::random_device seedGenerator;
+			std::mt19937 randomEngine(seedGenerator());
+			int randomIndex = std::uniform_int_distribution<int>(0, static_cast<int>(group.size()) - 1)(randomEngine);
+			selectedGroup = group[randomIndex];
+			if (ConversationData::interrupted.count(selectedGroup))
+			{
+				message_->RegisterConversationData({ ConversationData::interrupted.at(selectedGroup) }, AdvanceType::Time);
+			}
+		}
 	}
+	// 審査員がJP_Introduction状態のとき
+	else if (state_ == JudgeManState::JP_Introduction) {
+		// 会話を進める処理
+		if (isTalkTriggered) {
+			if (!message_->Next()) {
+				// 会話が終了した場合、審査員の状態をJP_Tastingに切り替える
+				state_ = JudgeManState::JP_Tasting;
+				// 試食用のアニメーションモデルに切り替える
+				optTasting.loop = false; // 試食アニメーションはループしない
+				modelAnimatorTasting_.Play("Eat", optTasting);	// 試食アニメーションを再生
+				// メッセージを非表示にする
+				message_->SetIsDisplay(false);
+			}
+		}
+	}
+	// 審査員がJP_Tasting状態のとき
+	else if (state_ == JudgeManState::JP_Tasting) {
+		// 試食中の処理
+		
+		// 一旦アニメーションを終えたらIdle状態に戻す
+		if (!modelAnimatorTasting_.IsPlaying()) {
+			state_ = JudgeManState::Idle;
+		}
+		// 感想用のアニメーションモデルに切り替える
+		modelAnimator_.Play("Idle", opt);
+	}
+
+
 
 	//アニメーション更新
 	modelAnimator_.Update((float)System::DeltaTime());
-
+	modelAnimatorTasting_.Update((float)System::DeltaTime());
 }
 
 void JudgeMan::Draw() const {
 	// モデル描画
-	if (model_.IsValid()) {
+	if (model_.IsValid() && state_ != JudgeManState::JP_Tasting) {
 		Matrix4x4 worldMatrix = Math::MakeAffineMatrix(
 			{ 1.0f, 1.0f, 1.0f },
 			Math::MakeQuaternion(rotation_),
@@ -137,7 +164,19 @@ void JudgeMan::Draw() const {
 		ModelDrawOptions options{};
 		options.color = Color::White;
 
-		model_.Draw(worldMatrix,modelAnimator_, options);
+		model_.Draw(worldMatrix, modelAnimator_, options);
+	}
+
+	// 試食用のモデル描画
+	if (modelTasting_.IsValid() && state_ == JudgeManState::JP_Tasting) {
+		Matrix4x4 worldMatrix = Math::MakeAffineMatrix(
+			{ 1.0f, 1.0f, 1.0f },
+			Math::MakeQuaternion(rotation_),
+			position_
+		);
+		ModelDrawOptions options{};
+		options.color = Color::White;
+		modelTasting_.Draw(worldMatrix, modelAnimatorTasting_, options);
 	}
 
 	// メッセージの描画

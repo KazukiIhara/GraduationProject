@@ -7,11 +7,19 @@
 
 class Player;
 
-
+/// <summary>
+/// 審査員の状態
+/// JP=JudgeProgress(審査進行具合)の略
+/// </summary>
 enum class JudgeManState
 {
-	JudgeManState_Idle,			// 待機状態
-	JudgeManState_Talking,		// 会話中
+	Idle,				// 待機状態
+	Talking,			// 会話中（デフォルト会話）
+	JP_Introduction,	// 導入
+	JP_Tasting,			// 試食
+	JP_Impression,		// 感想
+	JP_UIDisplay,		// UI表示
+	JP_Conclusion,		// 締め
 };
 
 // =========================================================
@@ -73,21 +81,27 @@ private:
 	// Member Variables
 	// =========================================================
 
-
+	//通常時のモデル
 	LGF::ModelAnimationPlayOptions opt;
 	LGF::Model model_{ "../Assets/Models/judgeman/normal/judgeman.gltf" }; // モデル
 	LGF::ModelAnimator modelAnimator_{ model_ };
+
+	//試食時のモデル
+	LGF::ModelAnimationPlayOptions optTasting;
+	LGF::Model modelTasting_{ "../Assets/Models/judgeman/eating/judgeman_Eating.gltf" }; // モデル
+	LGF::ModelAnimator modelAnimatorTasting_{ modelTasting_ };
 
 	LGF::Vector3 position_{}; // 現在の位置
 	LGF::Vector3 rotation_{}; // 現在の回転
 
 	//会話変数
-	JudgeManState state_ = JudgeManState::JudgeManState_Idle; // 審査員の状態
+	JudgeManState state_ = JudgeManState::Idle; // 審査員の状態
 	const float talkDistance_ = 8.0f; // プレイヤーとの会話距離
 
 	bool isNearJudgeMan_ = false; // 審査員の範囲内にいるか
 
 	//評価変数
 	CookingParameters::JudgeGrade grade_ = CookingParameters::JudgeGrade::None; // 評価ランク
+
 };
 
