@@ -45,6 +45,9 @@ public:
 #endif
 
 private:
+	void UpdateStoveInput();
+	bool IsStoveToggleTriggered() const;
+
 	// =========================================================
 	// Constants
 	// =========================================================
