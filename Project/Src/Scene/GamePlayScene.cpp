@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <unordered_set>
 
 #include "Collision/CollisionManager.h"
 #include "Input/XboxController.h"
@@ -88,11 +89,27 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	// 戦闘エフェクト（攻撃ヒット・敵消滅）の読み込みと消滅コールバック登録
 	attackHitEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("AttackHit_1.efkefc"));
 	enemyDisappearEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("EnemyDisappear_1.efkefc"));
+	runDustEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("RunDust.efkefc"));
+	dropFoodGlowEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("DropFoodGlow.efkefc"));
+	itemPickupEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("ItemPickup.efkefc"));
 	spawnAnimals_->SetOnAnimalDisappear([this](const Vector3& pos) {
 		if (enemyDisappearEffect_.IsValid() && enemyDisappearEffectScale_ > 0.01f) {
 			const float s = enemyDisappearEffectScale_;
 			combatEffectWorld_.Play(
 				enemyDisappearEffect_,
+				Transform3D{
+					.scale = { s, s, s },
+					.translation = pos,
+				});
+		}
+	});
+
+	DropFoodManager::GetInstance()->Clear();
+	DropFoodManager::GetInstance()->SetOnFoodPickedUp([this](const Vector3& pos) {
+		if (itemPickupEffect_.IsValid() && itemPickupEffectScale_ > 0.01f) {
+			const float s = itemPickupEffectScale_;
+			combatEffectWorld_.Play(
+				itemPickupEffect_,
 				Transform3D{
 					.scale = { s, s, s },
 					.translation = pos,
@@ -116,6 +133,9 @@ GamePlayScene::GamePlayScene(const InitData& init)
 }
 
 GamePlayScene::~GamePlayScene() {
+	DropFoodManager::GetInstance()->Clear();
+	animalDustTrackers_.clear();
+	dropFoodGlowHandles_.clear();
 	combatEffectWorld_.Clear();
 #ifdef _DEBUG
 	if (Graphics3D::IsValid(postProcessProfile_)) {
@@ -188,6 +208,24 @@ void GamePlayScene::Update() {
 	// 敵召喚マネージャー更新
 	spawnAnimals_->Update(player_->GetPosition());
 
+	// ドロップ食材の接近回収＆更新
+	if (!player_->IsCookingMode()) {
+		const Vector3& pPos = player_->GetPosition();
+		const float pickupRadiusSq = dropFoodPickupRadius_ * dropFoodPickupRadius_;
+		for (const auto& food : DropFoodManager::GetInstance()->GetDropFoods()) {
+			if (!food || food->IsPickUp()) {
+				continue;
+			}
+			const Vector3& fPos = food->GetPosition();
+			const float dx = fPos.x - pPos.x;
+			const float dz = fPos.z - pPos.z;
+			if (dx * dx + dz * dz <= pickupRadiusSq) {
+				food->PickUp();
+			}
+		}
+	}
+	DropFoodManager::GetInstance()->Update();
+
 
 #pragma region プレイヤーの攻撃時コライダー（ごちゃつくけど楽なので一旦ここで）
 	#ifdef _DEBUG
@@ -243,6 +281,130 @@ void GamePlayScene::Update() {
 
 #pragma endregion
 
+	// 足元のローポリ土煙（プレイヤー）
+	{
+		const Vector3& playerPos = player_->GetPosition();
+		bool isPlayerMoving = false;
+		if (hasPrevPlayerPosition_) {
+			const float dx = playerPos.x - prevPlayerPosition_.x;
+			const float dz = playerPos.z - prevPlayerPosition_.z;
+			isPlayerMoving = (dx * dx + dz * dz) > 0.0004f;
+		}
+		const bool shouldEmitPlayerDust = !player_->IsCookingMode()
+			&& (player_->IsDashing() || isPlayerMoving)
+			&& runDustEffect_.IsValid()
+			&& runDustEffectScale_ > 0.01f;
+
+		if (shouldEmitPlayerDust) {
+			const float s = player_->IsDashing() ? runDustEffectScale_ : (runDustEffectScale_ * 0.65f);
+			const Transform3D tf{
+				.scale = { s, s, s },
+				.translation = { playerPos.x, std::max(0.0f, playerPos.y - 2.0f), playerPos.z },
+			};
+			if (!combatEffectWorld_.IsPlaying(playerRunDustHandle_)) {
+				playerRunDustHandle_ = combatEffectWorld_.Play(runDustEffect_, tf);
+			} else {
+				combatEffectWorld_.SetTransform(playerRunDustHandle_, tf);
+			}
+		} else if (combatEffectWorld_.IsPlaying(playerRunDustHandle_)) {
+			combatEffectWorld_.Stop(playerRunDustHandle_);
+		}
+		prevPlayerPosition_ = playerPos;
+		hasPrevPlayerPosition_ = true;
+	}
+
+	// 足元のローポリ土煙（動物）
+	{
+		std::unordered_set<const BaseAnimal*> activeAnimals;
+		for (const auto& animal : spawnAnimals_->GetAnimals()) {
+			if (!animal) {
+				continue;
+			}
+			activeAnimals.insert(animal.get());
+			auto& tracker = animalDustTrackers_[animal.get()];
+			const Vector3& pos = animal->GetPosition();
+
+			bool isMoving = false;
+			if (tracker.initialized) {
+				const float dx = pos.x - tracker.prevPosition.x;
+				const float dz = pos.z - tracker.prevPosition.z;
+				isMoving = (dx * dx + dz * dz) > 0.0004f;
+			}
+
+			const bool shouldEmit = !animal->IsDead()
+				&& !animal->IsDelete()
+				&& isMoving
+				&& runDustEffect_.IsValid()
+				&& runDustEffectScale_ > 0.01f;
+
+			if (shouldEmit) {
+				const float s = runDustEffectScale_;
+				const Transform3D tf{
+					.scale = { s, s, s },
+					.translation = { pos.x, 0.0f, pos.z },
+				};
+				if (!combatEffectWorld_.IsPlaying(tracker.handle)) {
+					tracker.handle = combatEffectWorld_.Play(runDustEffect_, tf);
+				} else {
+					combatEffectWorld_.SetTransform(tracker.handle, tf);
+				}
+			} else if (combatEffectWorld_.IsPlaying(tracker.handle)) {
+				combatEffectWorld_.Stop(tracker.handle);
+			}
+
+			tracker.prevPosition = pos;
+			tracker.initialized = true;
+		}
+
+		for (auto it = animalDustTrackers_.begin(); it != animalDustTrackers_.end();) {
+			if (activeAnimals.find(it->first) == activeAnimals.end()) {
+				if (combatEffectWorld_.IsPlaying(it->second.handle)) {
+					combatEffectWorld_.Stop(it->second.handle);
+				}
+				it = animalDustTrackers_.erase(it);
+			} else {
+				++it;
+			}
+		}
+	}
+
+	// ドロップ食材のキラキラ目印
+	{
+		std::unordered_set<const BaseDropFood*> activeFoods;
+		for (const auto& food : DropFoodManager::GetInstance()->GetDropFoods()) {
+			if (!food || food->IsPickUp()) {
+				continue;
+			}
+			activeFoods.insert(food.get());
+			auto& handle = dropFoodGlowHandles_[food.get()];
+			if (dropFoodGlowEffect_.IsValid() && dropFoodGlowEffectScale_ > 0.01f) {
+				const float s = dropFoodGlowEffectScale_;
+				const Transform3D tf{
+					.scale = { s, s, s },
+					.translation = food->GetPosition(),
+				};
+				if (!combatEffectWorld_.IsPlaying(handle)) {
+					handle = combatEffectWorld_.Play(dropFoodGlowEffect_, tf);
+				} else {
+					combatEffectWorld_.SetTransform(handle, tf);
+				}
+			} else if (combatEffectWorld_.IsPlaying(handle)) {
+				combatEffectWorld_.Stop(handle);
+			}
+		}
+
+		for (auto it = dropFoodGlowHandles_.begin(); it != dropFoodGlowHandles_.end();) {
+			if (activeFoods.find(it->first) == activeFoods.end()) {
+				if (combatEffectWorld_.IsPlaying(it->second)) {
+					combatEffectWorld_.Stop(it->second);
+				}
+				it = dropFoodGlowHandles_.erase(it);
+			} else {
+				++it;
+			}
+		}
+	}
+
 	/* 戦闘エフェクト更新 */
 	combatEffectWorld_.Update(static_cast<float>(System::DeltaTime()));
 
@@ -273,11 +435,17 @@ void GamePlayScene::Update() {
 		ImGui::DragFloat("Camera Pitch", &camera_.pitch, 0.01f, -1.57f, 1.57f);
 
 		ImGui::Separator();
-		ImGui::Text("Combat VFX: Hit[%s] Disappear[%s]",
+		ImGui::Text("Combat VFX: Hit[%s] Disappear[%s] Dust[%s] Glow[%s] Pickup[%s]",
 			attackHitEffect_.IsValid() ? "OK" : "NG",
-			enemyDisappearEffect_.IsValid() ? "OK" : "NG");
+			enemyDisappearEffect_.IsValid() ? "OK" : "NG",
+			runDustEffect_.IsValid() ? "OK" : "NG",
+			dropFoodGlowEffect_.IsValid() ? "OK" : "NG",
+			itemPickupEffect_.IsValid() ? "OK" : "NG");
 		ImGui::SliderFloat("Attack Hit Scale", &attackHitEffectScale_, 0.1f, 3.0f, "%.2f");
 		ImGui::SliderFloat("Enemy Disappear Scale", &enemyDisappearEffectScale_, 0.1f, 3.0f, "%.2f");
+		ImGui::SliderFloat("Run Dust Scale", &runDustEffectScale_, 0.1f, 3.0f, "%.2f");
+		ImGui::SliderFloat("Drop Glow Scale", &dropFoodGlowEffectScale_, 0.1f, 3.0f, "%.2f");
+		ImGui::SliderFloat("Item Pickup Scale", &itemPickupEffectScale_, 0.1f, 3.0f, "%.2f");
 	}
 	ImGui::End();
 
@@ -312,6 +480,8 @@ void GamePlayScene::Draw() const {
 	judgeManager_->Draw();
 	// 敵召喚マネージャーの描画
 	spawnAnimals_->Draw();
+	// ドロップ食材の描画
+	DropFoodManager::GetInstance()->Draw();
 
 #ifdef _DEBUG
 	if (isAttackRayActiveThisFrame_) {

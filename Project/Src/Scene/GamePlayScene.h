@@ -1,5 +1,7 @@
 #pragma once
 
+#include <unordered_map>
+
 #include "GameApp.h"
 #include "LGF/Graphics/Skybox.h"
 #include "LGF/Graphics/ToonLighting.h"
@@ -13,6 +15,7 @@
 #include "Stage/StageManager.h"
 #include "judge/JudgeManager.h"
 #include "Animals/SetUp/SpawnAnimals.h"
+#include "Animals/SetUp/DropFoodManager.h"
 
 // =========================================================
 // ゲームプレイシーンクラス
@@ -193,7 +196,26 @@ private:
 	LGF::VFX::EffectWorld combatEffectWorld_;
 	LGF::VFX::Effect attackHitEffect_;
 	LGF::VFX::Effect enemyDisappearEffect_;
+	LGF::VFX::Effect runDustEffect_;
+	LGF::VFX::Effect dropFoodGlowEffect_;
+	LGF::VFX::Effect itemPickupEffect_;
 	float attackHitEffectScale_ = 1.0f;
 	float enemyDisappearEffectScale_ = 1.0f;
+	float runDustEffectScale_ = 1.0f;
+	float dropFoodGlowEffectScale_ = 1.0f;
+	float itemPickupEffectScale_ = 1.0f;
+	float dropFoodPickupRadius_ = 2.5f;
+
+	struct MovingDustTracker {
+		LGF::Vector3 prevPosition{ 0.0f, 0.0f, 0.0f };
+		LGF::VFX::EffectHandle handle{};
+		bool initialized = false;
+	};
+
+	LGF::VFX::EffectHandle playerRunDustHandle_{};
+	LGF::Vector3 prevPlayerPosition_{ 0.0f, 0.0f, 0.0f };
+	bool hasPrevPlayerPosition_ = false;
+	std::unordered_map<const BaseAnimal*, MovingDustTracker> animalDustTrackers_;
+	std::unordered_map<const BaseDropFood*, LGF::VFX::EffectHandle> dropFoodGlowHandles_;
 };
 

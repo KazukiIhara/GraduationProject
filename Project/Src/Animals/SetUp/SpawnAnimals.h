@@ -35,6 +35,8 @@ public:
 	/// <returns></returns>
 	bool DamageAnimalByCollider(LGF::Collision::ColliderHandle hitCollider);
 
+	const std::list<std::unique_ptr<BaseAnimal>>& GetAnimals() const { return animals_; }
+
 	/// <summary>
 	/// 動物が死亡アニメーション後に消滅した瞬間のコールバックを設定
 	/// </summary>

@@ -33,6 +33,8 @@ public:
 		return isPickUp_;
 	}
 
+	const LGF::Vector3& GetPosition() const { return position_; }
+
 protected:
 
 	LGF::Box3D object_;

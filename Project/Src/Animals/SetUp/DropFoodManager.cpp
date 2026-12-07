@@ -20,6 +20,16 @@ void DropFoodManager::Update() {
 	for (auto& dropFood : dropFoods_) {
 		dropFood->Update();
 	}
+
+	dropFoods_.remove_if([this](const std::unique_ptr<BaseDropFood>& dropFood) {
+		if (dropFood && dropFood->IsPickUp()) {
+			if (onFoodPickedUp_) {
+				onFoodPickedUp_(dropFood->GetPosition());
+			}
+			return true;
+		}
+		return false;
+	});
 }
 
 void DropFoodManager::Draw() {
@@ -34,5 +44,10 @@ void DropFoodManager::ActivationDropFood(LGF::Vector3 position) {
 	newDropFood = std::make_unique<RabbitMeet>();
 	newDropFood->Init(position);
 	dropFoods_.push_back(std::move(newDropFood));
+}
+
+void DropFoodManager::Clear() {
+	dropFoods_.clear();
+	onFoodPickedUp_ = nullptr;
 }
 
