@@ -4,6 +4,8 @@
 #include "CookingConfig.h"
 #include "HeatSource.h"
 #include "LGF/Math/Vector3.h"
+#include "LGF/Audio.h"
+#include "LGF/VFX/EffectWorld.h"
 
 class Wok;
 
@@ -18,12 +20,25 @@ public:
 	// =========================================================
 
 	CookingSystem();
-	~CookingSystem() = default;
+	~CookingSystem();
 
 	/// <summary>
 	/// リセット処理（初期状態に戻す）
 	/// </summary>
 	void Reset();
+
+	/// <summary>
+	/// 点火して新しい一皿の調理を開始する
+	/// </summary>
+	void StartCooking();
+
+	/// <summary>
+	/// 消火する。米が入っていれば一皿を完成させる
+	/// </summary>
+	void FinishCooking();
+
+	bool IsStoveActive() const { return heatSource_.IsActive(); }
+	bool HasCompletedDish() const;
 
 	/// <summary>
 	/// 毎フレームの調理更新処理（ステートベース：調理モード・鍋振り・炒め入力で更新）
@@ -205,6 +220,45 @@ public:
 	bool IsBurningAlert() const;
 
 	// -----------------------------------------------------
+	// 見た目・UI・振動演出向け出力インターフェース
+	// -----------------------------------------------------
+
+	/// <summary>
+	/// 焦げ具合の割合 (0.0f ～ 1.0f：焦げ色補間用)
+	/// </summary>
+	float GetBurntRatio() const;
+
+	/// <summary>
+	/// 炒飯の美味しそうな焼き色の割合 (0.0f ～ 1.0f：黄金色補間用)
+	/// </summary>
+	float GetGoldenCookRatio() const;
+
+	/// <summary>
+	/// ベスト温度帯かつ適正水分量（ゴールデンゾーン）に入っているか（UI発光や演出用）
+	/// </summary>
+	bool IsInGoldenZone() const;
+
+	/// <summary>
+	/// このフレームで鍋振りが発生したか（振動・カメラ・UIポップ用）
+	/// </summary>
+	bool HasJustShook() const { return justShookThisFrame_; }
+
+	/// <summary>
+	/// 直近の鍋振り強度
+	/// </summary>
+	float GetLastShakeIntensity() const { return lastShakeIntensity_; }
+
+	/// <summary>
+	/// 直近の鍋振りがゴールデンゾーン内で行われたか
+	/// </summary>
+	bool WasLastShakeInGoldenZone() const { return lastShakeInGoldenZone_; }
+
+	/// <summary>
+	/// このフレームで香りレベルが上がったか（UIポップ・振動用）
+	/// </summary>
+	bool HasAromaLeveledUp() const { return aromaLeveledUpThisFrame_; }
+
+	// -----------------------------------------------------
 	// ImGuiデバッグ表示
 	// -----------------------------------------------------
 
@@ -265,6 +319,45 @@ private:
 	/// </summary>
 	void UpdateAroma(float deltaTime);
 
+
+	// -----------------------------------------------------
+	// 効果音（SE）
+	// -----------------------------------------------------
+
+	/// <summary>
+	/// 効果音（SE）の初期化
+	/// </summary>
+	void InitializeAudio();
+
+	/// <summary>
+	/// 効果音（SE）の更新
+	/// </summary>
+	void UpdateAudio();
+
+	/// <summary>
+	/// 効果音（SE）の停止
+	/// </summary>
+	void StopAllAudio();
+
+	/// <summary>
+	/// 鍋振り単発再生
+	/// </summary>
+	void PlayShakeSE(float intensity);
+
+	// -----------------------------------------------------
+	// エフェクト（VFX / Effekseer）
+	// -----------------------------------------------------
+
+	/// <summary>
+	/// エフェクト（VFX / Effekseer）の初期化・毎フレーム更新・停止・鍋振り単発再生
+	/// </summary>
+	void InitializeVFX();
+	void UpdateVFX(float deltaTime);
+	void StopAllVFX();
+	void PlayShakeVFX(float intensity);
+	void PlayIngredientSplashVFX(float intensity = 1.0f);
+
+
 	// -----------------------------------------------------
 	// ImGui 分割描画ヘルパー
 	// -----------------------------------------------------
@@ -299,4 +392,33 @@ private:
 	// デバッグ用フラグ
 	bool isDebugPause_ = false;                 // シミュレーション一時停止（パラメータ固定・手動観察用）
 	bool isDebugForceCookingStation_ = false;   // 強制的に調理場にいる扱いにする（遠隔テスト用）
+
+	// サウンド（SE）
+	LGF::Audio stoveSe_;   // ChineseRangeSE.mp3（中華レンジの火炎ループ音）
+	LGF::Audio cookingSe_; // CookingSE.mp3（炒飯の炒めループ音）
+	LGF::Audio shakeSe_;   // nabefuri.mp3（鍋振り単発音）
+
+	// エフェクト（VFX / Effekseer）
+	LGF::VFX::EffectWorld effectWorld_;
+	LGF::VFX::Effect stoveFireEffect_;     // StoveFire.efkefc
+	LGF::VFX::Effect steamEffect_;         // CookingSteam.efkefc
+	LGF::VFX::Effect smokeEffect_;         // CookingSmoke.efkefc
+	LGF::VFX::Effect shakeSparkEffect_;    // WokShakeSpark.efkefc
+	LGF::VFX::Effect ingredientSplashEffect_; // IngredientSplash.efkefc
+	LGF::VFX::Effect envEffect_;		   // env.efkefc
+	LGF::VFX::EffectHandle stoveFireHandle_{};
+	LGF::VFX::EffectHandle steamHandle_{};
+	LGF::VFX::EffectHandle smokeHandle_{};
+	LGF::VFX::EffectHandle shakeSparkHandle_{};
+	LGF::VFX::EffectHandle ingredientSplashHandle_{};
+	LGF::VFX::EffectHandle envHandle_{};
+	float currentSteamIntensity_ = 0.0f; // 湯気の急激な消失を防ぐ平滑化・フェード値
+
+	// 見た目・UI・振動演出向け瞬間イベント・状態追跡
+	bool pendingJustShook_ = false;
+	bool justShookThisFrame_ = false;
+	float lastShakeIntensity_ = 0.0f;
+	bool lastShakeInGoldenZone_ = false;
+	int prevAromaLevel_ = 1;
+	bool aromaLeveledUpThisFrame_ = false;
 };

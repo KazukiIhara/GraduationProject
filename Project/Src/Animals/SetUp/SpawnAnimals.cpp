@@ -4,7 +4,7 @@
 #include <imgui.h>
 #include <memory>
 
-void SpawnAnimals::Update(const LGF::Vector3& playerPosition, const LGF::Vector3& charHanPosition) {
+void SpawnAnimals::Update(const LGF::Vector3& playerPosition, const LGF::Vector3& charHanPosition, bool allowDebugDamage) {
 
 #ifdef _DEBUG
 
@@ -12,24 +12,24 @@ void SpawnAnimals::Update(const LGF::Vector3& playerPosition, const LGF::Vector3
 
 #endif // _DEBUG
 
-	if (isDebug) {
-		BornAnimalsDebug();
-	}
-	else {
+	if (!isDebug) {
 		BornAnimals();
 	}
 
 	for (auto& animal : animals_) {
 		animal->SetCharHanPosition(charHanPosition);
 		animal->SetPlayerPosition(playerPosition);
-		if (LGF::Key::Space.Press()) {
+		if (allowDebugDamage && LGF::Key::Space.Press()) {
 			animal->Damage();// とりあえずspaceでダメージを食らう判定をとっている
 		}
 		animal->Update();
 	}
 
-	animals_.remove_if([](std::unique_ptr<BaseAnimal>& animal) {
+	animals_.remove_if([this](std::unique_ptr<BaseAnimal>& animal) {
 		if (animal->IsDelete()) {
+			if (onAnimalDisappear_) {
+				onAnimalDisappear_(animal->GetPosition());
+			}
 			return true;
 		}
 		return false; 

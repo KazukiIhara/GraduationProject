@@ -24,17 +24,7 @@ public:
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(
-		bool isCookingMode = true, 
-		bool justEnteredCookingMode = false, 
-		const LGF::Vector3& leftHandPos = {0.0f, 2.5f, 0.0f}, 
-		const LGF::Vector3& rightHandPos = {0.15f, 3.0f, -0.15f},
-	    const LGF::Vector3& playerRot = {0.0f, 0.0f, 0.0f}, 
-		bool useCameraFollow = false, 
-		const LGF::Vector3& cameraPos = {0.0f, 0.0f, 0.0f}, 
-		float cameraYaw = 0.0f,
-	    float cameraPitch = 0.0f
-	);
+	void Update(bool isCookingMode, bool justEnteredCookingMode, const LGF::Vector3& leftHandPos, const LGF::Vector3& rightHandPos, const LGF::Vector3& playerRot, bool useCameraFollow, const LGF::Vector3& cameraPos, float cameraYaw, float cameraPitch);
 
 	/// <summary>
 	/// 描画処理
@@ -98,6 +88,50 @@ public:
 	/// </summary>
 	bool IsBurningAlert() const { return cookingSystem_->IsBurningAlert(); }
 
+	// -----------------------------------------------------
+	// 見た目・UI・振動演出向け出力
+	// -----------------------------------------------------
+
+	/// <summary>
+	/// 香りレベルを取得（1 ～ 5 の等間隔5段階）
+	/// </summary>
+	int GetAromaLevel() const { return cookingSystem_->GetAromaLevel(); }
+
+	/// <summary>
+	/// 焦げ具合の割合 (0.0f ～ 1.0f：焦げ色補間用)
+	/// </summary>
+	float GetBurntRatio() const { return cookingSystem_->GetBurntRatio(); }
+
+	/// <summary>
+	/// 炒飯の美味しそうな焼き色の割合 (0.0f ～ 1.0f：黄金色補間用)
+	/// </summary>
+	float GetGoldenCookRatio() const { return cookingSystem_->GetGoldenCookRatio(); }
+
+	/// <summary>
+	/// ベスト温度帯かつ適正水分量（ゴールデンゾーン）に入っているか
+	/// </summary>
+	bool IsInGoldenZone() const { return cookingSystem_->IsInGoldenZone(); }
+
+	/// <summary>
+	/// このフレームで鍋振りが発生したか（振動・カメラ・UIポップ用）
+	/// </summary>
+	bool HasJustShook() const { return cookingSystem_->HasJustShook(); }
+
+	/// <summary>
+	/// 直近の鍋振り強度
+	/// </summary>
+	float GetLastShakeIntensity() const { return cookingSystem_->GetLastShakeIntensity(); }
+
+	/// <summary>
+	/// 直近の鍋振りがゴールデンゾーン内で行われたか
+	/// </summary>
+	bool WasLastShakeInGoldenZone() const { return cookingSystem_->WasLastShakeInGoldenZone(); }
+
+	/// <summary>
+	/// このフレームで香りレベルが上がったか
+	/// </summary>
+	bool HasAromaLeveledUp() const { return cookingSystem_->HasAromaLeveledUp(); }
+
 private:
 	// =========================================================
 	// Constants
@@ -124,7 +158,7 @@ private:
 
 	bool wasCookingMode_ = false;
 
-	// 直前の鍋振り状態（トリガー検知用）
+	// 直前の鍋振り・おたま状態（トリガー検知用）
 	bool prevWokShaking_ = false;
 	float prevLadleOffsetZ_ = 0.0f;
 };

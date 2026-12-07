@@ -5,6 +5,8 @@
 
 #include <imgui.h>
 
+#include "Animals/Inventory/PlayerInventory.h"
+
 using namespace LGF;
 
 namespace {
@@ -22,11 +24,22 @@ IngredientManager::IngredientManager(Physics::PhysicsWorld& physicsWorld) :
 }
 
 void IngredientManager::Update(const Vector3& riceSpawnPosition) {
+	const auto rightJoyCon = JoyCon::Right();
 	const auto xboxController = XboxController::Get();
-	const bool isXboxAddRiceTriggered = xboxController.has_value() &&
-		xboxController->Button(GamepadButtonCode::West).Trigger();
-	if (Key::Space.Trigger() || isXboxAddRiceTriggered) {
+	if (Key::Space.Trigger() ||
+		(rightJoyCon.has_value() && rightJoyCon->Button(GamepadButtonCode::West).Trigger()) ||
+		(xboxController.has_value() && xboxController->Button(GamepadButtonCode::West).Trigger())) {
 		AddRice(riceSpawnPosition);
+	}
+
+	if (Key::I.Trigger()) {
+		PlayerInventory::GetInstance()->IsAddTheFoodInTheCharHan("RabbitMeet");
+	}
+	if (Key::O.Trigger()) {
+		PlayerInventory::GetInstance()->IsAddTheFoodInTheCharHan("DeerMeet");
+	}
+	if (Key::P.Trigger()) {
+		PlayerInventory::GetInstance()->IsAddTheFoodInTheCharHan("BoarMeet");
 	}
 }
 
@@ -37,7 +50,7 @@ void IngredientManager::Draw() const {
 void IngredientManager::DrawImGuiDebug() {
 #ifdef _DEBUG
 	if (ImGui::Begin("Cooking Fried Rice")) {
-		ImGui::Text("Space / Xbox X : Add Rice");
+		ImGui::Text("Space / Xbox X / Right Joy-Con Y : Add Rice");
 		ImGui::Text("Rice Amount : %.0f g", cookingFriedRice_.GetRiceAmount());
 		ImGui::Text("Rice Particles : %zu", riceObjects_.size());
 		ImGui::Text("Ingredients Count : %zu", cookingFriedRice_.GetIngredients().size());
@@ -101,8 +114,12 @@ void IngredientManager::AddIngredient(IngredientType type, float amount) {
 }
 
 void IngredientManager::Reset() {
-	riceObjects_.clear();
+	ClearRice();
 	cookingFriedRice_.Reset();
+}
+
+void IngredientManager::ClearRice() {
+	riceObjects_.clear();
 }
 
 void IngredientManager::AddRice(const Vector3& spawnPosition) {

@@ -82,7 +82,7 @@ Ladle::~Ladle() {
 	}
 }
 
-void Ladle::Update(bool isCookingMode, const Wok& wok) {
+void Ladle::Update(bool isCookingMode, bool canStir, const Wok& wok) {
 	justStartedAttack_ = false; // 攻撃開始判定は毎フレームリセット
 
 	const float dt = static_cast<float>(System::DeltaTime());
@@ -107,7 +107,7 @@ void Ladle::Update(bool isCookingMode, const Wok& wok) {
 	Vector3 targetPos = basePosition_;
 	Vector3 targetRot = baseRotation_;
 
-	const bool isStirring = isCookingMode && IsStirInputPressed();
+	const bool isStirring = canStir && IsStirInputPressed();
 	if (isStirring) {
 		const LadleParameters& parameters = GetLadleParameters();
 		stirAngle_ = std::fmod(

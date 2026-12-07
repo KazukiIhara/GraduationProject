@@ -32,7 +32,7 @@ public:
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(bool isCookingMode, const Wok& wok);
+	void Update(bool isCookingMode, bool canStir, const Wok& wok);
 
 	/// <summary>
 	/// 描画処理

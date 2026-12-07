@@ -1,8 +1,9 @@
 #pragma once
 #include "UI/BaseUI.h"
-#include <string>
+#include <string_view>
 
 class Player;
+class CookingSystem;
 
 /// <summary>
 /// 調理時の操作方法UI
@@ -18,14 +19,16 @@ public:
 	void Draw() const override;
 
 	void SetPlayer(Player* player) { player_ = player; }
+	void SetCookingSystem(const CookingSystem* cookingSystem) { cookingSystem_ = cookingSystem; }
 
 private:
 
 	Player* player_ = nullptr; // プレイヤーの参照
+	const CookingSystem* cookingSystem_ = nullptr; // 調理システムの参照
 
 	bool isDisplay_ = false; // 表示状態
 
-	const std::string_view text_ = "左Joy-Con振り : 中華鍋を振る"; // 表示テキスト
-	const LGF::Vector2 kBasePosition = { 1280.0f * 0.18f, 720.0f * 0.96f }; // 基準位置
+	std::string_view text_; // 調理中または消火中の操作案内
+	const LGF::Vector2 kBasePosition = { 1280.0f * 0.5f, 720.0f * 0.93f }; // 基準位置
 };
 

@@ -41,6 +41,11 @@ void UIManager::SetPlayer(Player* player) {
 	operationCookUI_->SetPlayer(player);
 }
 
+void UIManager::SetCookingSystem(const CookingSystem* cookingSystem) {
+	cookEndUI_->SetCookingSystem(cookingSystem);
+	operationCookUI_->SetCookingSystem(cookingSystem);
+}
+
 void UIManager::SetJudgeMan(JudgeMan* judgeMan) {
 	canTalkUI_->SetJudgeMan(judgeMan);
 }

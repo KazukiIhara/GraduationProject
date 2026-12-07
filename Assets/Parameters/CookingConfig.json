@@ -237,6 +237,62 @@
       "value": 0.15000000596046448
     }
   },
+  "Sound": {
+    "cookingVolume": {
+      "type": "Float",
+      "value": 0.75
+    },
+    "enabled": {
+      "type": "Bool",
+      "value": true
+    },
+    "masterVolume": {
+      "type": "Float",
+      "value": 1.0
+    },
+    "shakeVolume": {
+      "type": "Float",
+      "value": 0.8999999761581421
+    },
+    "stoveVolume": {
+      "type": "Float",
+      "value": 0.6000000238418579
+    }
+  },
+  "VFX": {
+    "enabled": {
+      "type": "Bool",
+      "value": true
+    },
+    "ingredientSplashScale": {
+      "type": "Float",
+      "value": 1.0
+    },
+    "shakeSparkScale": {
+      "type": "Float",
+      "value": 1.0
+    },
+    "smokeScale": {
+      "type": "Float",
+      "value": 1.0
+    },
+    "steamScale": {
+      "type": "Float",
+      "value": 1.0
+    },
+    "stoveFireScale": {
+      "type": "Float",
+      "value": 1.0
+    },
+    "stoveOffsetY": {
+      "type": "Float",
+      "value": 2.05
+    },
+    "wokOffsetY": {
+      "type": "Float",
+      "value": 0.2
+    }
+  },
   "WokShake": {
     "aromaVertical": {
       "type": "Float",

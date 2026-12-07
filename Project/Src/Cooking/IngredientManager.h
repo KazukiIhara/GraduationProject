@@ -52,6 +52,11 @@ public:
 	/// </summary>
 	void Reset();
 
+	/// <summary>
+	/// 鍋に残っている米粒を片づける
+	/// </summary>
+	void ClearRice();
+
 private:
 	/// <summary>
 	/// 米を一人前追加

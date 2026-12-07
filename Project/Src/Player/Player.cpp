@@ -41,7 +41,7 @@ void Player::Initialize() {
 	});
 }
 
-void Player::Update(float cameraYaw) {
+void Player::Update(float cameraYaw, bool canLeaveCookingMode) {
 	/* 中華レンジのインタラクト用センサー判定 */
 	auto events = CollisionManager::GetInstance()->GetEvents(colliderHandle_);
 
@@ -57,38 +57,7 @@ void Player::Update(float cameraYaw) {
 	checkSensor(events.enter);
 	checkSensor(events.stay);
 
-	// 範囲内にいる状態でのボタン入力でモード切り替え
-	bool isInteractTriggerd = false;
-	if (Key::Enter.Trigger()) {
-		isInteractTriggerd = true;
-	}
-
-	auto rightJoyCon = JoyCon::Right();
-	if (rightJoyCon.has_value() && rightJoyCon->IsConnected()) {
-		const LGF::GamepadButton aButton = rightJoyCon->Button(GamepadButtonCode::East);
-		if (aButton.Trigger()) {
-			isInteractTriggerd = true;
-		}
-	}
-
-	const auto xboxController = XboxController::Get();
-	if (xboxController.has_value() && xboxController->Button(GamepadButtonCode::South).Trigger()) {
-		isInteractTriggerd = true;
-	}
-
-	justEnteredCookingMode_ = false;
-
-	bool wasCookingMode = isCookingMode_; // 前フレームのモード状態を保持
-	if (isNearChineseRange_ && isInteractTriggerd) {
-		isCookingMode_ = !isCookingMode_;
-	}
-
-	// 料理モードが解除された瞬間の位置変更（ちょっと後ろに配置）
-	if (!wasCookingMode && isCookingMode_) {
-		justEnteredCookingMode_ = true;
-		position_ = kCookingWarpPosition;
-		rotation_.y = 0.0f;
-	}
+	UpdateCookingMode(canLeaveCookingMode);
 
 	if (isCookingMode_) {
 		position_ = kCookingWarpPosition;
@@ -109,6 +78,7 @@ void Player::Update(float cameraYaw) {
 	if (Key::C.Press()) {
 		isDashButtonPressed = true;
 	} 
+	const auto rightJoyCon = JoyCon::Right();
 	if (rightJoyCon.has_value() && rightJoyCon->IsConnected()) {
 		if (rightJoyCon->Button(GamepadButtonCode::South).Press()) {
 			isDashButtonPressed = true;
@@ -151,6 +121,35 @@ void Player::Update(float cameraYaw) {
 	/* コライダー更新処理 */
 	LGF::Collision::AABB updateAABB{position_ + kColliderMin, position_ + kColliderMax};
 	CollisionManager::GetInstance()->SetShape(colliderHandle_, updateAABB);
+}
+
+void Player::UpdateCookingMode(bool canLeaveCookingMode) {
+	justEnteredCookingMode_ = false;
+	if (!IsCookingInteractTriggered()) {
+		return;
+	}
+
+	if (isCookingMode_) {
+		if (canLeaveCookingMode) {
+			isCookingMode_ = false;
+		}
+		return;
+	}
+
+	if (isNearChineseRange_) {
+		isCookingMode_ = true;
+		justEnteredCookingMode_ = true;
+		position_ = kCookingWarpPosition;
+		rotation_.y = 0.0f;
+	}
+}
+
+bool Player::IsCookingInteractTriggered() const {
+	const auto rightJoyCon = JoyCon::Right();
+	const auto xboxController = XboxController::Get();
+	return Key::Enter.Trigger() ||
+		(rightJoyCon.has_value() && rightJoyCon->Button(GamepadButtonCode::East).Trigger()) ||
+		(xboxController.has_value() && xboxController->Button(GamepadButtonCode::South).Trigger());
 }
 
 void Player::Draw() const {
