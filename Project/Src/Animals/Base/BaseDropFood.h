@@ -6,11 +6,14 @@
 /// </summary>
 class BaseDropFood {
 public:
+
+	BaseDropFood() = default;
+
 	/// <summary>
 	/// 初期化処理
 	/// </summary>
 	/// <param name="bornPosition">召喚位置</param>
-	virtual void Init(LGF::Vector3 bornPosition) = 0;
+	void Init(const LGF::Vector3& bornPosition, const std::string& name);
 	/// <summary>
 	/// 更新処理
 	/// </summary>
@@ -35,17 +38,15 @@ public:
 
 	const LGF::Vector3& GetPosition() const { return position_; }
 
-protected:
+private:
 
-	LGF::Box3D object_;
+	LGF::Model object_;
 	LGF::Vector3 position_;
 	LGF::Vector3 rotate_ = {0,0,0};
 	
 	const float kFixPositionY_ = 1.0f;
 
 	LGF::Vector4 color_ = LGF::Color::Brown;
-
-private:
 
 	const float kAnimationRotatePower_ = 0.5f;
 	float animationTranslateUpDown_ = 0.0f;

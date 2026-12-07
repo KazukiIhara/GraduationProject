@@ -16,7 +16,7 @@ public:
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(const LGF::Vector3& playerPosition, const LGF::Vector3& charHanPosition = LGF::Vector3{0,2.0f,0});
+	void Update(const LGF::Vector3& playerPosition, const LGF::Vector3& charHanPosition = LGF::Vector3{0,2.0f,0}, bool allowDebugDamage = true);
 
 	/// <summary>
 	/// 描画処理

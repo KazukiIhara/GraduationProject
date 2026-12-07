@@ -29,14 +29,9 @@ Message::Message() {
 	//メッセージボードのトランスフォーム初期化
 	messagePosition_ = kBasePosition;
 
-	// 会話可能UIは中央で初期化
-	canTalkUI_.leftTop = { 640.0f - canTalkUI_.size.x / 2.0f,360.0f - canTalkUI_.size.y / 2.0f };
 }
 
 void Message::Update(const LGF::DebugCamera3D& camera) {
-	// 会話可能UIの表示状態をリセット
-	isTalkUIVisible_ = false;
-
 	// トランスフォームの更新
 	UpdateTransform(camera);
 
@@ -58,11 +53,6 @@ void Message::Draw() const {
 		Vector2 size = measure * messageDrawOptions_.worldUnitsPerPixel;
 	}
 
-	// 会話可能UIの描画
-	if (isTalkUIVisible_) {
-		// 仮に矩形を描画する関数を呼び出す（実際には適切な描画関数を使用してください）
-		canTalkUI_.Draw(Color::White); // 通常色で描画
-	}
 }
 
 void Message::DrawImGuiDebug() {

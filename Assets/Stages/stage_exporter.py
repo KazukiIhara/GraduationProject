@@ -247,11 +247,32 @@ class VIEW3D_PT_stage_manager_panel(bpy.types.Panel):
 
         ### 家具モデル
 
+        # カウンター配置ボタン
+        row = layout.row()
+        op = row.operator(STAGE_OT_spawn_model.bl_idname, text="カウンターを配置")
+        op.sub_dir = "furniture/counter"
+        op.model_name = "counter"
+        op.category = "Furniture"
+
+        # 丸椅子配置ボタン
+        row = layout.row()
+        op = row.operator(STAGE_OT_spawn_model.bl_idname, text="丸椅子を配置")
+        op.sub_dir = "furniture/round_chair"
+        op.model_name = "round_chair"
+        op.category = "Furniture"
+
         # 中華レンジ配置ボタン
         row = layout.row()
         op = row.operator(STAGE_OT_spawn_model.bl_idname, text="中華レンジを配置")
         op.sub_dir = "furniture/chineseRange"
         op.model_name = "chineseRange"
+        op.category = "Furniture"
+
+        # 調理台配置ボタン
+        row = layout.row()
+        op = row.operator(STAGE_OT_spawn_model.bl_idname, text="調理台を配置")
+        op.sub_dir = "furniture/prep_table"
+        op.model_name = "prep_table"
         op.category = "Furniture"
 
         ### 建造物モデル

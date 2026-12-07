@@ -28,6 +28,19 @@ public:
 	void Reset();
 
 	/// <summary>
+	/// 点火して新しい一皿の調理を開始する
+	/// </summary>
+	void StartCooking();
+
+	/// <summary>
+	/// 消火する。米が入っていれば一皿を完成させる
+	/// </summary>
+	void FinishCooking();
+
+	bool IsStoveActive() const { return heatSource_.IsActive(); }
+	bool HasCompletedDish() const;
+
+	/// <summary>
 	/// 毎フレームの調理更新処理（ステートベース：調理モード・鍋振り・炒め入力で更新）
 	/// 調理場にセットされているかで自動加熱/冷却を管理します
 	/// </summary>

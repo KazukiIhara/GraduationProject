@@ -28,8 +28,6 @@ public:
 	// 会話次へ
 	bool Next();
 
-	void SetIsTalkUIVisible(bool isVisible) { isTalkUIVisible_ = isVisible; }
-
 	void SetIsDisplay(bool isDisplay) { isDisplay_ = isDisplay; }
 
 private:
@@ -69,10 +67,5 @@ private:
 	// アニメーションの振れ幅（座標とスケール）
 	float positionAmplitude_ = 0.1f;
 	float scaleAmplitude_ = 0.08f;
-
-	// 会話可能UIのための変数
-	LGF::Texture textureTalkUIAvailable_{ "../Assets/Textures/opeA.png" }; // 会話可能時のUIテクスチャ
-	LGF::Sprite canTalkUI_{ textureTalkUIAvailable_ };		// 会話可能時のUI
-	bool isTalkUIVisible_ = false; // 会話可能UIの表示状態
 
 };

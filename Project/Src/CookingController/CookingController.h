@@ -19,22 +19,12 @@ public:
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	explicit CookingController(LGF::Physics::PhysicsWorld& physicsWorld);
+	CookingController(LGF::Physics::PhysicsWorld& physicsWorld, LGF::Physics::PhysicsParticleRenderGroupHandle riceRenderGroup);
 
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(
-		bool isCookingMode = true, 
-		bool justEnteredCookingMode = false, 
-		const LGF::Vector3& leftHandPos = {0.0f, 2.5f, 0.0f}, 
-		const LGF::Vector3& rightHandPos = {0.15f, 3.0f, -0.15f},
-	    const LGF::Vector3& playerRot = {0.0f, 0.0f, 0.0f}, 
-		bool useCameraFollow = false, 
-		const LGF::Vector3& cameraPos = {0.0f, 0.0f, 0.0f}, 
-		float cameraYaw = 0.0f,
-	    float cameraPitch = 0.0f
-	);
+	void Update(bool isCookingMode, bool justEnteredCookingMode, const LGF::Vector3& leftHandPos, const LGF::Vector3& rightHandPos, const LGF::Vector3& playerRot, bool useCameraFollow, const LGF::Vector3& cameraPos, float cameraYaw, float cameraPitch);
 
 	/// <summary>
 	/// 描画処理
@@ -166,8 +156,6 @@ private:
 	// 調理シミュレーションシステム
 	std::unique_ptr<CookingSystem> cookingSystem_;
 
-	// 直前の鍋振り状態（トリガー検知用）
-	bool prevWokShaking_ = false;
-	float prevLadleOffsetZ_ = 0.0f;
+	bool wasCookingMode_ = false;
 };
 

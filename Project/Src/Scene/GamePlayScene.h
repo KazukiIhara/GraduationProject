@@ -16,6 +16,7 @@
 #include "judge/JudgeManager.h"
 #include "Animals/SetUp/SpawnAnimals.h"
 #include "Animals/SetUp/DropFoodManager.h"
+#include "UI/UIManager.h"
 
 // =========================================================
 // ゲームプレイシーンクラス
@@ -48,6 +49,9 @@ public:
 #endif
 
 private:
+	void UpdateStoveInput();
+	bool IsStoveToggleTriggered() const;
+
 	// =========================================================
 	// Constants
 	// =========================================================
@@ -180,6 +184,9 @@ private:
 
 	// 敵召喚処理(マネージャー)
 	std::unique_ptr<SpawnAnimals> spawnAnimals_;
+
+	// UIマネージャー
+	std::unique_ptr<UIManager> uiManager_;
 
 	// マウス入力による視点操作の有効状態
 	bool isMouseCameraEnabled_ = false;

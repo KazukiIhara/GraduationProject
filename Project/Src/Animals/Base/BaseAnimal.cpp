@@ -11,6 +11,7 @@ BaseAnimal::~BaseAnimal() {}
 
 void BaseAnimal::Init(const std::string& name, const LGF::Vector3& spownPos) {
 	position_ = spownPos;
+	dropName_ = name;
 
 	ParameterDocument document;
 	const ParameterIoResult result = document.Load("../Assets/Parameters/" + name + ".json");
@@ -171,7 +172,7 @@ void BaseAnimal::Dead() {
 	CollisionManager::GetInstance()->RemoveCollider(attackAreaColliderHandle_);
 
 	if(IsDelete()) {
-		DropFoodManager::GetInstance()->ActivationDropFood(position_);
+		DropFoodManager::GetInstance()->ActivationDropFood(position_, dropName_);
 	}
 }
 

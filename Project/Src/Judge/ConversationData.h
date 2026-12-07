@@ -23,8 +23,8 @@ namespace ConversationData {
         {
             "demoC", {
                 "よいか！\n火加減こそが料理の命！！",
-                "強火だけでは真の味は\n生まれぬ！！",
-                "炎を制する者こそ、\nチャーハンを制す！！"
+                "パラパラの向こう側に",
+                "真実があるということを\n忘れるな！"
             }
         }
     };
@@ -32,7 +32,7 @@ namespace ConversationData {
 	inline const std::unordered_map<std::string, std::vector<std::string_view>> rating = {
 		{
 			"rateS", {
-				"これぞ至高の一品！",
+				"おまえやりますねスギィ！",
 				"「チャーハンマスター」\nの称号を与えよう！"
 			}
 		},

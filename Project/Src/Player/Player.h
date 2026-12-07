@@ -25,7 +25,7 @@ public:
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(float cameraYaw);
+	void Update(float cameraYaw, bool canLeaveCookingMode = true);
 
 	/// <summary>
 	/// 描画処理
@@ -58,6 +58,12 @@ public:
 	/// </summary>
 	/// <returns></returns>
 	LGF::Vector3 GetEyePosition() const { return position_ + LGF::Vector3{0.0f, 2.8f, 0.0f}; };
+
+	/// <summary>
+	/// 中華レンジの範囲内にいるかどうかを取得
+	/// </summary>
+	/// <returns></returns>
+	bool IsNearChineseRange() const { return isNearChineseRange_; }
 
 	/// <summary>
 	/// 料理モード中かどうかを取得
@@ -100,6 +106,8 @@ private:
 	/// <param name="outMoveDir"></param>
 	/// <returns></returns>
 	bool ProcessInput(LGF::Vector3& outMoveDir);
+	void UpdateCookingMode(bool canLeaveCookingMode);
+	bool IsCookingInteractTriggered() const;
 
 private:
 	// =========================================================

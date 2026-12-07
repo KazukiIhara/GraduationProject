@@ -33,6 +33,6 @@ public:
 
 private:
 	LGF::Vector3 position_ = { 0.0f, 1.0f, 0.0f }; // 中華レンジの天板・バーナー位置
-	bool isActive_ = true;                          // 点火中かどうか（常時ONの火）
+	bool isActive_ = false;                         // 点火中かどうか
 };
 

@@ -38,6 +38,11 @@ public:
 	CookingFriedRice& GetCookingFriedRice();
 
 	/// <summary>
+	/// 米粒の描画グループを取得
+	/// </summary>
+	LGF::Physics::PhysicsParticleRenderGroupHandle GetRiceRenderGroup() const { return riceRenderGroup_; }
+
+	/// <summary>
 	/// 食材を追加（CookingFriedRiceに登録）
 	/// </summary>
 	void AddIngredient(IngredientType type, float amount = 1.0f);
@@ -46,6 +51,11 @@ public:
 	/// リセット処理（米オブジェクトと炒飯状態を初期化）
 	/// </summary>
 	void Reset();
+
+	/// <summary>
+	/// 鍋に残っている米粒を片づける
+	/// </summary>
+	void ClearRice();
 
 private:
 	/// <summary>
