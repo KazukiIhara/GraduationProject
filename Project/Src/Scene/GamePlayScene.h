@@ -1,9 +1,10 @@
-﻿#pragma once
+#pragma once
 
 #include "GameApp.h"
 #include "LGF/Graphics/Skybox.h"
 #include "LGF/Graphics/ToonLighting.h"
 #include "LGF/Physics.h"
+#include "LGF/VFX/EffectWorld.h"
 
 // Application
 #include "Player/Player.h"
@@ -187,5 +188,12 @@ private:
 	mutable LGF::Vector3 attackRayStart_ = {0.0f, 0.0f, 0.0f};
 	mutable LGF::Vector3 attackRayEnd_ = {0.0f, 0.0f, 0.0f};
 	mutable LGF::Vector4 attackRayColor_ = {1.0f, 0.2f, 0.2f, 1.0f};
+
+	// 戦闘エフェクト（攻撃ヒット・敵消滅）
+	LGF::VFX::EffectWorld combatEffectWorld_;
+	LGF::VFX::Effect attackHitEffect_;
+	LGF::VFX::Effect enemyDisappearEffect_;
+	float attackHitEffectScale_ = 1.0f;
+	float enemyDisappearEffectScale_ = 1.0f;
 };
 

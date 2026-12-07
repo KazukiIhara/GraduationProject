@@ -9,7 +9,7 @@
 
 namespace {
 	constexpr float kIngredientCoolingFactor = 0.4f;      // 具材投入時の温度低下係数
-	constexpr float kBurntDegradationThreshold = 30.0f;    // 焦げによる劣化開始閾値 (%)
+	constexpr float kBurntDegradationThreshold = 30.0f;    // 焦げによる劣化開始閾値 (%)a
 	constexpr float kBurntAromaPenaltyRate = 1.0f;        // 焦げによる香り低下速度
 	constexpr float kBurntFluffinessPenaltyRate = 0.8f;   // 焦げによるパラパラ度低下速度
 

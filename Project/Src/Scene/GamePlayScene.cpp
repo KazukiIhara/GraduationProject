@@ -6,6 +6,7 @@
 #include "LGF/System.h"
 
 #include <algorithm>
+#include <filesystem>
 
 #include "Collision/CollisionManager.h"
 #include "Input/XboxController.h"
@@ -28,6 +29,14 @@ Physics::PhysicsWorldSettings MakePhysicsWorldSettings() {
 	settings.maximumParticleCommandCount = 16384u;
 	settings.linearDamping = 0.2f;
 	return settings;
+}
+
+std::filesystem::path ResolveCombatEffectPath(const char* fileName) {
+	std::filesystem::path p1 = std::filesystem::path("../Assets/Effects/Effekseer") / fileName;
+	if (std::filesystem::exists(p1)) {
+		return p1;
+	}
+	return std::filesystem::path("Assets/Effects/Effekseer") / fileName;
 }
 
 } // namespace
@@ -76,6 +85,21 @@ GamePlayScene::GamePlayScene(const InitData& init)
 
 	spawnAnimals_ = std::make_unique<SpawnAnimals>();
 
+	// 戦闘エフェクト（攻撃ヒット・敵消滅）の読み込みと消滅コールバック登録
+	attackHitEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("AttackHit_1.efkefc"));
+	enemyDisappearEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("EnemyDisappear_1.efkefc"));
+	spawnAnimals_->SetOnAnimalDisappear([this](const Vector3& pos) {
+		if (enemyDisappearEffect_.IsValid() && enemyDisappearEffectScale_ > 0.01f) {
+			const float s = enemyDisappearEffectScale_;
+			combatEffectWorld_.Play(
+				enemyDisappearEffect_,
+				Transform3D{
+					.scale = { s, s, s },
+					.translation = pos,
+				});
+		}
+	});
+
 	// 中華レンジの配置位置を調理システムの火元位置に同期
 	cookingController_->GetCookingSystem().SetHeatSourcePosition(stageManager_->GetChineseRangePosition());
 
@@ -92,6 +116,7 @@ GamePlayScene::GamePlayScene(const InitData& init)
 }
 
 GamePlayScene::~GamePlayScene() {
+	combatEffectWorld_.Clear();
 #ifdef _DEBUG
 	if (Graphics3D::IsValid(postProcessProfile_)) {
 		Graphics3D::ResetPostProcessProfile();
@@ -191,6 +216,16 @@ void GamePlayScene::Update() {
 		bool hitAnimal = false;
 		if (hit.has_value()) {
 			hitAnimal = spawnAnimals_->DamageAnimalByCollider(hit->collider);
+			if (hitAnimal && attackHitEffect_.IsValid() && attackHitEffectScale_ > 0.01f) {
+				const Vector3 hitPos = rayOrigin + forwardDir * hit->hit.distance;
+				const float s = attackHitEffectScale_;
+				combatEffectWorld_.Play(
+					attackHitEffect_,
+					Transform3D{
+						.scale = { s, s, s },
+						.translation = hitPos,
+					});
+			}
 		}
 
 	#ifdef _DEBUG
@@ -207,6 +242,9 @@ void GamePlayScene::Update() {
 	}
 
 #pragma endregion
+
+	/* 戦闘エフェクト更新 */
+	combatEffectWorld_.Update(static_cast<float>(System::DeltaTime()));
 
 	/* コリジョンマネージャー更新 */
 	CollisionManager::GetInstance()->Step();
@@ -233,6 +271,13 @@ void GamePlayScene::Update() {
 		ImGui::DragFloat3("Camera Position", &camera_.translation.x, 0.05f);
 		ImGui::DragFloat("Camera Yaw", &camera_.yaw, 0.01f, -6.28f, 6.28f);
 		ImGui::DragFloat("Camera Pitch", &camera_.pitch, 0.01f, -1.57f, 1.57f);
+
+		ImGui::Separator();
+		ImGui::Text("Combat VFX: Hit[%s] Disappear[%s]",
+			attackHitEffect_.IsValid() ? "OK" : "NG",
+			enemyDisappearEffect_.IsValid() ? "OK" : "NG");
+		ImGui::SliderFloat("Attack Hit Scale", &attackHitEffectScale_, 0.1f, 3.0f, "%.2f");
+		ImGui::SliderFloat("Enemy Disappear Scale", &enemyDisappearEffectScale_, 0.1f, 3.0f, "%.2f");
 	}
 	ImGui::End();
 
