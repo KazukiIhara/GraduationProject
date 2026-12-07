@@ -80,6 +80,7 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	uiManager_ = std::make_unique<UIManager>();
 	uiManager_->Initialize();
 	uiManager_->SetPlayer(player_.get());
+	uiManager_->SetCookingSystem(&cookingController_->GetCookingSystem());
 	uiManager_->SetJudgeMan(judgeManager_->GetJudgeMan());
 
 	// 中華レンジの配置位置を調理システムの火元位置に同期
@@ -113,9 +114,6 @@ void GamePlayScene::Update() {
 		return;
 	}
 
-	/* UI更新 */
-	uiManager_->Update();
-
 	/* カメラ操作 */
 	static bool prevCookingMode = false;
 	bool currentCookingMode = player_->IsCookingMode();
@@ -137,7 +135,9 @@ void GamePlayScene::Update() {
 	prevCookingMode = currentCookingMode;
 
 	/* プレイヤー更新 */
-	player_->Update(camera_.yaw);
+	auto& cookingSystem = cookingController_->GetCookingSystem();
+	player_->Update(camera_.yaw, !cookingSystem.IsStoveActive());
+	UpdateStoveInput();
 	// カメラの位置をプレイヤーに追従させる
 	if (Key::Num1.Trigger()) { // Num1キーで有効状態切替
 		isCameraFollowEnabled_ = !isCameraFollowEnabled_;
@@ -160,17 +160,22 @@ void GamePlayScene::Update() {
 		camera_.yaw,
 		camera_.pitch
 	);
-	/* 食材マネージャーの更新 */
-	ingredientManager_->Update(cookingController_->GetWok().GetRiceSpawnPosition());
+	/* 点火中は中華鍋に米を投入できる */
+	if (player_->IsCookingMode() && cookingSystem.IsStoveActive()) {
+		ingredientManager_->Update(cookingController_->GetWok().GetRiceSpawnPosition());
+	}
 	/* 物理ワールドの更新 */
 	physicsWorld1_.Update(static_cast<float>(System::DeltaTime()));
 	physicsWorld2_.Update(static_cast<float>(System::DeltaTime()));
 	/* ステージオブジェクト管理クラスの更新 */
 	stageManager_->Update();
 	// 審査員マネージャーの更新（調理システムの評価結果を連動）
-	judgeManager_->Update(player_.get(), camera_, &cookingController_->GetCookingSystem());
+	judgeManager_->Update(player_.get(), camera_, &cookingSystem);
 	// 敵召喚マネージャー更新
-	spawnAnimals_->Update(player_->GetPosition());
+	spawnAnimals_->Update(
+		player_->GetPosition(),
+		{0.0f, 2.0f, 0.0f},
+		!player_->IsCookingMode());
 	DropFoodManager::GetInstance()->Update();
 
 
@@ -221,6 +226,9 @@ void GamePlayScene::Update() {
 	/* コリジョンマネージャー更新 */
 	CollisionManager::GetInstance()->Step();
 
+	/* UI更新 */
+	uiManager_->Update();
+
 #ifdef _DEBUG
 	if (ImGui::Begin("GamePlay Debug")) {
 
@@ -256,6 +264,29 @@ void GamePlayScene::Update() {
 	CollisionManager::GetInstance()->DrawImGuiDebug();
 	DrawScreenEffectDebugWindow();
 #endif
+}
+
+void GamePlayScene::UpdateStoveInput() {
+	if (!player_->IsCookingMode() || !IsStoveToggleTriggered()) {
+		return;
+	}
+
+	auto& cookingSystem = cookingController_->GetCookingSystem();
+	if (cookingSystem.IsStoveActive()) {
+		cookingSystem.FinishCooking();
+		return;
+	}
+
+	ingredientManager_->ClearRice();
+	cookingSystem.StartCooking();
+}
+
+bool GamePlayScene::IsStoveToggleTriggered() const {
+	const auto rightJoyCon = JoyCon::Right();
+	const auto xboxController = XboxController::Get();
+	return Key::F.Trigger() ||
+		(rightJoyCon.has_value() && rightJoyCon->Button(GamepadButtonCode::North).Trigger()) ||
+		(xboxController.has_value() && xboxController->Button(GamepadButtonCode::North).Trigger());
 }
 
 void GamePlayScene::Draw() const {

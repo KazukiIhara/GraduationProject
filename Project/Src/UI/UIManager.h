@@ -10,6 +10,7 @@
 
 class Player;
 class JudgeMan;
+class CookingSystem;
 
 //UI全てを管理するクラス
 class UIManager
@@ -30,6 +31,7 @@ public:
 	CanTalkUI* GetCanTalkUI() const { return canTalkUI_.get(); }
 
 	void SetPlayer(Player* player);
+	void SetCookingSystem(const CookingSystem* cookingSystem);
 	void SetJudgeMan(JudgeMan* judgeMan);
 
 private:

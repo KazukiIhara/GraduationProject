@@ -51,11 +51,38 @@ void CookingSystem::Reset()
 	isWokShaking_ = false;
 	ladleStirStrength_ = 0.0f;
 
+	heatSource_.Extinguish();
 	heatExposureTimer_ = 0.0f;
 	isHeating_ = false;
 
 	isDebugPause_ = false;
 	isDebugForceCookingStation_ = false;
+}
+
+void CookingSystem::StartCooking() {
+	if (!boundFriedRice_ || IsStoveActive()) {
+		return;
+	}
+
+	Reset();
+	boundFriedRice_->SetState(FriedRiceState::Cooking);
+	heatSource_.Ignite();
+	isHeating_ = true;
+}
+
+void CookingSystem::FinishCooking() {
+	if (!boundFriedRice_ || !IsStoveActive()) {
+		return;
+	}
+
+	heatSource_.Extinguish();
+	isHeating_ = false;
+	const bool hasRice = boundFriedRice_->GetRiceAmount() > 0.0f;
+	boundFriedRice_->SetState(hasRice ? FriedRiceState::Completed : FriedRiceState::NotStarted);
+}
+
+bool CookingSystem::HasCompletedDish() const {
+	return boundFriedRice_ && boundFriedRice_->GetState() == FriedRiceState::Completed;
 }
 
 void CookingSystem::Update(
@@ -621,11 +648,13 @@ void CookingSystem::DrawImGuiStove()
 	ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "=== Stove (Heat Source) ===");
 	ImGui::Text("Heating State: [%s]", isHeating_ ? "HEATING (ON)" : "Off / Away");
 
-	ImGui::Checkbox("Cooking Mode (In Front of Stove)", &isCookingMode_);
-	ImGui::SameLine();
-	bool stoveActive = heatSource_.IsActive();
-	if (ImGui::Checkbox("Stove Fire (Active)", &stoveActive)) {
-		heatSource_.SetActive(stoveActive);
+	if (!boundFriedRice_) {
+		ImGui::Checkbox("Cooking Mode (In Front of Stove)", &isCookingMode_);
+		ImGui::SameLine();
+		bool stoveActive = IsStoveActive();
+		if (ImGui::Checkbox("Stove Fire (Active)", &stoveActive)) {
+			heatSource_.SetActive(stoveActive);
+		}
 	}
 
 	auto pos = heatSource_.GetPosition();
