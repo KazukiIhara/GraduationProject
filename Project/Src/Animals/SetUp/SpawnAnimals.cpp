@@ -12,10 +12,7 @@ void SpawnAnimals::Update(const LGF::Vector3& playerPosition, const LGF::Vector3
 
 #endif // _DEBUG
 
-	if (isDebug) {
-		BornAnimalsDebug();
-	}
-	else {
+	if (!isDebug) {
 		BornAnimals();
 	}
 
@@ -28,8 +25,11 @@ void SpawnAnimals::Update(const LGF::Vector3& playerPosition, const LGF::Vector3
 		animal->Update();
 	}
 
-	animals_.remove_if([](std::unique_ptr<BaseAnimal>& animal) {
+	animals_.remove_if([this](std::unique_ptr<BaseAnimal>& animal) {
 		if (animal->IsDelete()) {
+			if (onAnimalDisappear_) {
+				onAnimalDisappear_(animal->GetPosition());
+			}
 			return true;
 		}
 		return false; 
@@ -91,6 +91,21 @@ bool SpawnAnimals::DamageAnimalByCollider(LGF::Collision::ColliderHandle hitColl
 		}
 	}
 
+	return false;
+}
+
+bool SpawnAnimals::IsValidAnimalCollider(LGF::Collision::ColliderHandle collider) const { 
+	if (!collider.IsValid()) {
+		return false;
+	}
+	for (const auto& animal : animals_) {
+		if (!animal || animal->IsDelete() || animal->IsDead()) {
+			continue;
+		}
+		if (animal->GetBodyColliderHandle() == collider) {
+			return true;
+		}
+	}
 	return false;
 }
 

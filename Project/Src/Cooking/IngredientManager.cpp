@@ -5,6 +5,8 @@
 
 #include <imgui.h>
 
+#include "Animals/Inventory/PlayerInventory.h"
+
 using namespace LGF;
 
 namespace {
@@ -28,6 +30,16 @@ void IngredientManager::Update(const Vector3& riceSpawnPosition) {
 		(rightJoyCon.has_value() && rightJoyCon->Button(GamepadButtonCode::West).Trigger()) ||
 		(xboxController.has_value() && xboxController->Button(GamepadButtonCode::West).Trigger())) {
 		AddRice(riceSpawnPosition);
+	}
+
+	if (Key::I.Trigger()) {
+		PlayerInventory::GetInstance()->IsAddTheFoodInTheCharHan("RabbitMeet");
+	}
+	if (Key::O.Trigger()) {
+		PlayerInventory::GetInstance()->IsAddTheFoodInTheCharHan("DeerMeet");
+	}
+	if (Key::P.Trigger()) {
+		PlayerInventory::GetInstance()->IsAddTheFoodInTheCharHan("BoarMeet");
 	}
 }
 

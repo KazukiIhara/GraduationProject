@@ -28,7 +28,7 @@ public:
 	/// </summary>
 	void Draw();
 
-	/// <summary>
+	/// <summary>a
 	/// デバッグ描画処理
 	/// </summary>
 	void DrawImGuiDebug();

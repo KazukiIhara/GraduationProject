@@ -1,9 +1,12 @@
-﻿#pragma once
+#pragma once
+
+#include <unordered_map>
 
 #include "GameApp.h"
 #include "LGF/Graphics/Skybox.h"
 #include "LGF/Graphics/ToonLighting.h"
 #include "LGF/Physics.h"
+#include "LGF/VFX/EffectWorld.h"
 
 // Application
 #include "Player/Player.h"
@@ -12,6 +15,7 @@
 #include "Stage/StageManager.h"
 #include "judge/JudgeManager.h"
 #include "Animals/SetUp/SpawnAnimals.h"
+#include "Animals/SetUp/DropFoodManager.h"
 #include "UI/UIManager.h"
 
 // =========================================================
@@ -31,6 +35,12 @@ public:
 	/// 入力によるカメラ更新処理
 	/// </summary>
 	void UpdateCamera();
+
+	/// <summary>
+	/// カーソルの表示状態を反映
+	/// </summary>
+	/// <param name="visible"></param>
+	void ApplyCursorVisibility(bool visible);
 
 #ifdef _DEBUG
 	/// <summary>
@@ -61,6 +71,8 @@ private:
 	const float kPitchLimit = 1.55f; // Pitchの回転制限
 
 	const float kRayMaxDistance = 15.0f; // プレイヤーの攻撃時リーチ
+
+	const float kSkyBoxRotationSpeed_ = 0.025f; // Skyboxの回転速度
 
 	// =========================================================
 	// Member Variables
@@ -188,11 +200,48 @@ private:
 	bool isMouseCameraEnabled_ = false;
 	// カメラのプレイヤー追従の有効状態
 	bool isCameraFollowEnabled_ = false;
+	// カーソルの表示状態
+	bool isCursorVisible_ = true;
 
 	// プレイヤーの攻撃判定用
 	bool isAttackRayActiveThisFrame_ = false; // 攻撃判定発生時フラグ
 	mutable LGF::Vector3 attackRayStart_ = {0.0f, 0.0f, 0.0f};
 	mutable LGF::Vector3 attackRayEnd_ = {0.0f, 0.0f, 0.0f};
 	mutable LGF::Vector4 attackRayColor_ = {1.0f, 0.2f, 0.2f, 1.0f};
+
+	// 戦闘エフェクト（攻撃ヒット・敵消滅）
+	LGF::VFX::EffectWorld combatEffectWorld_;
+	LGF::VFX::Effect attackHitEffect_;
+	LGF::VFX::Effect enemyDisappearEffect_;
+	LGF::VFX::Effect runDustEffect_;
+	LGF::VFX::Effect rabbitHopDustEffect_;
+	LGF::VFX::Effect enemyAlertEffect_;
+	LGF::VFX::Effect dropFoodGlowEffect_;
+	LGF::VFX::Effect itemPickupEffect_;
+	float attackHitEffectScale_ = 1.0f;
+	float enemyDisappearEffectScale_ = 1.0f;
+	float runDustEffectScale_ = 1.0f;
+	float rabbitHopDustEffectScale_ = 1.0f;
+	float enemyAlertEffectScale_ = 1.0f;
+	float boarDustBackOffset_ = 2.0f;
+	float deerDustBackOffset_ = 2.2f;
+	float dropFoodGlowEffectScale_ = 1.0f;
+	float itemPickupEffectScale_ = 1.0f;
+	float dropFoodPickupRadius_ = 2.5f;
+
+	struct MovingDustTracker {
+		LGF::Vector3 prevPosition{ 0.0f, 0.0f, 0.0f };
+		LGF::VFX::EffectHandle handle{};
+		LGF::VFX::EffectHandle alertHandle{};
+		bool initialized = false;
+		bool wasAirborne = false;
+		bool wasAnticipating = false;
+	};
+
+	LGF::VFX::EffectHandle playerRunDustHandle_{};
+	LGF::Vector3 prevPlayerPosition_{ 0.0f, 0.0f, 0.0f };
+	bool hasPrevPlayerPosition_ = false;
+	std::unordered_map<const BaseAnimal*, MovingDustTracker> animalDustTrackers_;
+	std::unordered_map<const BaseDropFood*, LGF::VFX::EffectHandle> dropFoodGlowHandles_;
 };
 

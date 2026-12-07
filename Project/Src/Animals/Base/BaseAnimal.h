@@ -53,10 +53,10 @@ public:
 	}
 
 	/// <summary>
-	/// ダメージ (現在は即死)
+	/// ダメージ (現在は100ダメージ)
 	/// </summary>
 	void Damage() {
-		hp_ = 0;
+		hp_ -= 100;
 	}
 
 	/// <summary>
@@ -106,6 +106,11 @@ public:
 	/// </summary>
 	/// <returns></returns>
 	LGF::Collision::ColliderHandle GetBodyColliderHandle() const { return bodyColliderHandle_; }
+
+	/// <summary>
+	/// 攻撃予備動作中かどうかを取得
+	/// </summary>
+	bool IsAnticipatingAttack() const { return !isAttack_ && anticipationTime_ > 0.0f; }
 
 protected:
 	/// <summary>
