@@ -20,8 +20,16 @@ void DropFoodManager::Update() {
 		dropFood->Update();
 	}
 
-	dropFoods_.remove_if([](std::unique_ptr<BaseDropFood>& food) {
-		return food->IsPickUp();
+	//dropFoods_.remove_if([](std::unique_ptr<BaseDropFood>& food) {
+	//	return food->IsPickUp();
+	dropFoods_.remove_if([this](const std::unique_ptr<BaseDropFood>& dropFood) {
+		if (dropFood && dropFood->IsPickUp()) {
+			if (onFoodPickedUp_) {
+				onFoodPickedUp_(dropFood->GetPosition());
+			}
+			return true;
+		}
+		return false;
 	});
 }
 
@@ -53,3 +61,8 @@ bool DropFoodManager::DropByCollider(LGF::Collision::ColliderHandle colliderHand
 	}
 	return false;
 }
+void DropFoodManager::Clear() {
+	dropFoods_.clear();
+	onFoodPickedUp_ = nullptr;
+}
+

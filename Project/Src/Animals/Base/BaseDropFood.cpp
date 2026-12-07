@@ -63,8 +63,8 @@ void BaseDropFood::Draw() {
 
 }
 
-
 void BaseDropFood::PickUp() {
 	PlayerInventory::GetInstance()->PickUp(dropName_);
 	isPickUp_ = true;
 }
+

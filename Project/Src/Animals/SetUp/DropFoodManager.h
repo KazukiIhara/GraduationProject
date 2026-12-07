@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "GameApp.h"
 #include "Animals/Base/BaseDropFood.h"
 
@@ -26,12 +27,17 @@ public:
 	void ActivationDropFood(const LGF::Vector3& position, const std::string& name);
 
 	bool DropByCollider(LGF::Collision::ColliderHandle colliderHandle);
+	const std::list<std::unique_ptr<BaseDropFood>>& GetDropFoods() const { return dropFoods_; }
+	void SetOnFoodPickedUp(std::function<void(const LGF::Vector3&)> callback) { onFoodPickedUp_ = std::move(callback); }
+	void Clear();
+
 
 private:
 
 	static DropFoodManager* sInstance_;
 
 	std::list <std::unique_ptr<BaseDropFood>> dropFoods_;
+	std::function<void(const LGF::Vector3&)> onFoodPickedUp_;
 
 };
 

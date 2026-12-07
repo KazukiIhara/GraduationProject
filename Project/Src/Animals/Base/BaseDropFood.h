@@ -37,6 +37,8 @@ public:
 	}
 
 	LGF::Collision::ColliderHandle GetColliderHandle() { return colliderHandle_; }
+  
+	const LGF::Vector3& GetPosition() const { return position_; }
 
 private:
 
