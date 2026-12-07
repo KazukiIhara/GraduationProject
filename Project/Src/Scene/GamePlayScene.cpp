@@ -6,6 +6,7 @@
 #include "LGF/System.h"
 
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <unordered_set>
 
@@ -91,6 +92,8 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	attackHitEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("AttackHit_1.efkefc"));
 	enemyDisappearEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("EnemyDisappear_1.efkefc"));
 	runDustEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("RunDust.efkefc"));
+	rabbitHopDustEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("RabbitHopDust.efkefc"));
+	enemyAlertEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("EnemyAlert.efkefc"));
 	dropFoodGlowEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("DropFoodGlow.efkefc"));
 	itemPickupEffect_ = combatEffectWorld_.Load(ResolveCombatEffectPath("ItemPickup.efkefc"));
 	spawnAnimals_->SetOnAnimalDisappear([this](const Vector3& pos) {
@@ -327,7 +330,7 @@ void GamePlayScene::Update() {
 		hasPrevPlayerPosition_ = true;
 	}
 
-	// 足元のローポリ土煙（動物）
+	// 足元のローポリ土煙（動物：ウサギはジャンプ踏み切り/着地、イノシシ・シカは後方土煙）
 	{
 		std::unordered_set<const BaseAnimal*> activeAnimals;
 		for (const auto& animal : spawnAnimals_->GetAnimals()) {
@@ -337,33 +340,113 @@ void GamePlayScene::Update() {
 			activeAnimals.insert(animal.get());
 			auto& tracker = animalDustTrackers_[animal.get()];
 			const Vector3& pos = animal->GetPosition();
+			const bool isRabbit = (dynamic_cast<const Rabbit*>(animal.get()) != nullptr);
 
-			bool isMoving = false;
-			if (tracker.initialized) {
-				const float dx = pos.x - tracker.prevPosition.x;
-				const float dz = pos.z - tracker.prevPosition.z;
-				isMoving = (dx * dx + dz * dz) > 0.0004f;
+			if (isRabbit) {
+				if (combatEffectWorld_.IsPlaying(tracker.handle)) {
+					combatEffectWorld_.Stop(tracker.handle);
+				}
+
+				const bool isAirborne = (pos.y > 2.15f);
+				if (!animal->IsDead()
+					&& !animal->IsDelete()
+					&& tracker.initialized
+					&& rabbitHopDustEffect_.IsValid()
+					&& rabbitHopDustEffectScale_ > 0.01f) {
+					const bool justJumped = (!tracker.wasAirborne && isAirborne);
+					const bool justLanded = (tracker.wasAirborne && !isAirborne);
+					if (justJumped || justLanded) {
+						const float s = justLanded
+							? (rabbitHopDustEffectScale_ * 1.15f)
+							: rabbitHopDustEffectScale_;
+						combatEffectWorld_.Play(
+							rabbitHopDustEffect_,
+							Transform3D{
+								.scale = { s, s, s },
+								.translation = { pos.x, 0.0f, pos.z },
+							});
+					}
+				}
+				tracker.wasAirborne = isAirborne;
+			} else {
+				bool isMoving = false;
+				float dirX = 0.0f;
+				float dirZ = 0.0f;
+				if (tracker.initialized) {
+					const float dx = pos.x - tracker.prevPosition.x;
+					const float dz = pos.z - tracker.prevPosition.z;
+					const float distSq = dx * dx + dz * dz;
+					if (distSq > 0.0004f) {
+						isMoving = true;
+						const float dist = std::sqrt(distSq);
+						dirX = dx / dist;
+						dirZ = dz / dist;
+					}
+				}
+
+				const bool shouldEmit = !animal->IsDead()
+					&& !animal->IsDelete()
+					&& isMoving
+					&& runDustEffect_.IsValid()
+					&& runDustEffectScale_ > 0.01f;
+
+				if (shouldEmit) {
+					float backOffset = 1.0f;
+					if (dynamic_cast<const Boar*>(animal.get()) != nullptr) {
+						backOffset = boarDustBackOffset_;
+					} else if (dynamic_cast<const Deer*>(animal.get()) != nullptr) {
+						backOffset = deerDustBackOffset_;
+					}
+
+					const float s = runDustEffectScale_;
+					const Transform3D tf{
+						.scale = { s, s, s },
+						.translation = { pos.x - dirX * backOffset, 0.0f, pos.z - dirZ * backOffset },
+					};
+					if (!combatEffectWorld_.IsPlaying(tracker.handle)) {
+						tracker.handle = combatEffectWorld_.Play(runDustEffect_, tf);
+					} else {
+						combatEffectWorld_.SetTransform(tracker.handle, tf);
+					}
+				} else if (combatEffectWorld_.IsPlaying(tracker.handle)) {
+					combatEffectWorld_.Stop(tracker.handle);
+				}
 			}
 
-			const bool shouldEmit = !animal->IsDead()
-				&& !animal->IsDelete()
-				&& isMoving
-				&& runDustEffect_.IsValid()
-				&& runDustEffectScale_ > 0.01f;
-
-			if (shouldEmit) {
-				const float s = runDustEffectScale_;
-				const Transform3D tf{
-					.scale = { s, s, s },
-					.translation = { pos.x, 0.0f, pos.z },
-				};
-				if (!combatEffectWorld_.IsPlaying(tracker.handle)) {
-					tracker.handle = combatEffectWorld_.Play(runDustEffect_, tf);
-				} else {
-					combatEffectWorld_.SetTransform(tracker.handle, tf);
+			// 攻撃予告（「！」マーク）エフェクト制御（全動物共通）
+			{
+				float headOffsetY = 2.5f;
+				if (dynamic_cast<const Deer*>(animal.get()) != nullptr) {
+					headOffsetY = 3.4f;
+				} else if (dynamic_cast<const Boar*>(animal.get()) != nullptr) {
+					headOffsetY = 2.4f;
+				} else if (isRabbit) {
+					headOffsetY = 2.2f;
 				}
-			} else if (combatEffectWorld_.IsPlaying(tracker.handle)) {
-				combatEffectWorld_.Stop(tracker.handle);
+
+				const bool isAlive = (!animal->IsDead() && !animal->IsDelete());
+				const bool isAnticipating = isAlive && animal->IsAnticipatingAttack();
+				const float alertScale = enemyAlertEffectScale_;
+				const Transform3D alertTf{
+					.scale = { alertScale, alertScale, alertScale },
+					.translation = { pos.x, pos.y + headOffsetY, pos.z },
+				};
+
+				if (!tracker.wasAnticipating
+					&& isAnticipating
+					&& enemyAlertEffect_.IsValid()
+					&& enemyAlertEffectScale_ > 0.01f) {
+					tracker.alertHandle = combatEffectWorld_.Play(enemyAlertEffect_, alertTf);
+				}
+
+				if (combatEffectWorld_.IsPlaying(tracker.alertHandle)) {
+					if (!isAlive) {
+						combatEffectWorld_.Stop(tracker.alertHandle);
+					} else {
+						combatEffectWorld_.SetTransform(tracker.alertHandle, alertTf);
+					}
+				}
+				tracker.wasAnticipating = isAnticipating;
 			}
 
 			tracker.prevPosition = pos;
@@ -374,6 +457,9 @@ void GamePlayScene::Update() {
 			if (activeAnimals.find(it->first) == activeAnimals.end()) {
 				if (combatEffectWorld_.IsPlaying(it->second.handle)) {
 					combatEffectWorld_.Stop(it->second.handle);
+				}
+				if (combatEffectWorld_.IsPlaying(it->second.alertHandle)) {
+					combatEffectWorld_.Stop(it->second.alertHandle);
 				}
 				it = animalDustTrackers_.erase(it);
 			} else {
@@ -452,15 +538,21 @@ void GamePlayScene::Update() {
 		ImGui::DragFloat("Camera Pitch", &camera_.pitch, 0.01f, -1.57f, 1.57f);
 
 		ImGui::Separator();
-		ImGui::Text("Combat VFX: Hit[%s] Disappear[%s] Dust[%s] Glow[%s] Pickup[%s]",
+		ImGui::Text("Combat VFX: Hit[%s] Disappear[%s] Dust[%s] Hop[%s] Alert[%s] Glow[%s] Pickup[%s]",
 			attackHitEffect_.IsValid() ? "OK" : "NG",
 			enemyDisappearEffect_.IsValid() ? "OK" : "NG",
 			runDustEffect_.IsValid() ? "OK" : "NG",
+			rabbitHopDustEffect_.IsValid() ? "OK" : "NG",
+			enemyAlertEffect_.IsValid() ? "OK" : "NG",
 			dropFoodGlowEffect_.IsValid() ? "OK" : "NG",
 			itemPickupEffect_.IsValid() ? "OK" : "NG");
 		ImGui::SliderFloat("Attack Hit Scale", &attackHitEffectScale_, 0.1f, 3.0f, "%.2f");
 		ImGui::SliderFloat("Enemy Disappear Scale", &enemyDisappearEffectScale_, 0.1f, 3.0f, "%.2f");
 		ImGui::SliderFloat("Run Dust Scale", &runDustEffectScale_, 0.1f, 3.0f, "%.2f");
+		ImGui::SliderFloat("Rabbit Hop Scale", &rabbitHopDustEffectScale_, 0.1f, 3.0f, "%.2f");
+		ImGui::SliderFloat("Enemy Alert Scale", &enemyAlertEffectScale_, 0.1f, 3.0f, "%.2f");
+		ImGui::SliderFloat("Boar Dust Back", &boarDustBackOffset_, 0.0f, 5.0f, "%.2f m");
+		ImGui::SliderFloat("Deer Dust Back", &deerDustBackOffset_, 0.0f, 5.0f, "%.2f m");
 		ImGui::SliderFloat("Drop Glow Scale", &dropFoodGlowEffectScale_, 0.1f, 3.0f, "%.2f");
 		ImGui::SliderFloat("Item Pickup Scale", &itemPickupEffectScale_, 0.1f, 3.0f, "%.2f");
 	}

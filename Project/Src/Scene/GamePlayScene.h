@@ -204,11 +204,17 @@ private:
 	LGF::VFX::Effect attackHitEffect_;
 	LGF::VFX::Effect enemyDisappearEffect_;
 	LGF::VFX::Effect runDustEffect_;
+	LGF::VFX::Effect rabbitHopDustEffect_;
+	LGF::VFX::Effect enemyAlertEffect_;
 	LGF::VFX::Effect dropFoodGlowEffect_;
 	LGF::VFX::Effect itemPickupEffect_;
 	float attackHitEffectScale_ = 1.0f;
 	float enemyDisappearEffectScale_ = 1.0f;
 	float runDustEffectScale_ = 1.0f;
+	float rabbitHopDustEffectScale_ = 1.0f;
+	float enemyAlertEffectScale_ = 1.0f;
+	float boarDustBackOffset_ = 2.0f;
+	float deerDustBackOffset_ = 2.2f;
 	float dropFoodGlowEffectScale_ = 1.0f;
 	float itemPickupEffectScale_ = 1.0f;
 	float dropFoodPickupRadius_ = 2.5f;
@@ -216,7 +222,10 @@ private:
 	struct MovingDustTracker {
 		LGF::Vector3 prevPosition{ 0.0f, 0.0f, 0.0f };
 		LGF::VFX::EffectHandle handle{};
+		LGF::VFX::EffectHandle alertHandle{};
 		bool initialized = false;
+		bool wasAirborne = false;
+		bool wasAnticipating = false;
 	};
 
 	LGF::VFX::EffectHandle playerRunDustHandle_{};
