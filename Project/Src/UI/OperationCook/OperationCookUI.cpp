@@ -21,9 +21,8 @@ void OperationCookUI::Update() {
 	// 調理モードに応じて表示非表示を切り替える
 	isDisplay_ = player_->IsCookingMode();
 	text_ = cookingSystem_->IsStoveActive()
-		? "米投入：Space / Xbox X / 右Joy-Con Y\n"
-		  "鍋振り：Xbox LT / 左Joy-Con振り　　炒める：左クリック / Xbox RT / 右Joy-Con R"
-		: "Enter / Xbox A / 右Joy-Con A で離れる";
+		? "Y：米投入　左Joy-Conを振る：鍋振り　R：まぜる　Aで離れる"
+		: "Aで離れる";
 }
 
 void OperationCookUI::Draw() const {

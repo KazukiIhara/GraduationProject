@@ -53,6 +53,11 @@ public:
 	const LGF::Vector3& GetPosition() const { return position_; }
 
 	/// <summary>
+	/// 鍋振りの影響を受けない基準位置を取得
+	/// </summary>
+	const LGF::Vector3& GetBasePosition() const { return basePosition_; }
+
+	/// <summary>
 	/// 鍋の回転を取得
 	/// </summary>
 	const LGF::Vector3& GetRotation() const { return rotation_; }
