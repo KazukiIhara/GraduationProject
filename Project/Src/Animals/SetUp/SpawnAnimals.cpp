@@ -12,10 +12,7 @@ void SpawnAnimals::Update(const LGF::Vector3& playerPosition, const LGF::Vector3
 
 #endif // _DEBUG
 
-	if (isDebug) {
-		BornAnimalsDebug();
-	}
-	else {
+	if (!isDebug) {
 		BornAnimals();
 	}
 

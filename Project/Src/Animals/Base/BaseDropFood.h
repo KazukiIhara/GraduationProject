@@ -36,6 +36,8 @@ public:
 		return isPickUp_;
 	}
 
+	LGF::Collision::ColliderHandle GetColliderHandle() { return colliderHandle_; }
+  
 	const LGF::Vector3& GetPosition() const { return position_; }
 
 private:
@@ -53,7 +55,11 @@ private:
 
 	bool isPickUp_ = false;
 
-	//パラメータ系統
+	// パラメータ系統
 	LGF::Vector3 kScale_ = { 0.75f,0.75f, 0.75f };
+	// 具材の名前
+	std::string dropName_;
 
+
+	LGF::Collision::ColliderHandle colliderHandle_;
 };
