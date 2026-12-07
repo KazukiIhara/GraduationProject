@@ -11,6 +11,7 @@
 #include "Input/XboxController.h"
 #include "DebugDraw/DebugDraw.h"
 #include "Animals/SetUp/DropFoodManager.h"
+#include "Animals/Inventory/PlayerInventory.h"
 
 using namespace LGF;
 
@@ -55,6 +56,10 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	collisionManager->RegisterTag("Boar_attackArea");   // 猪の攻撃判定
 	collisionManager->RegisterTag("Deer_body");         // 鹿の体
 	collisionManager->RegisterTag("Deer_attackArea");   // 鹿の攻撃判定
+
+	collisionManager->RegisterTag("BoarMeet");   // 猪の攻撃判定
+	collisionManager->RegisterTag("DeerMeet");         // 鹿の体
+	collisionManager->RegisterTag("RabbitMeet");   // 鹿の攻撃判定
 
 	player_ = std::make_unique<Player>(physicsWorld2_); // 炒飯と判定を取らないほうのワールドに設定（ステージオブジェクトなど）
 
@@ -173,6 +178,7 @@ void GamePlayScene::Update() {
 	spawnAnimals_->Update(player_->GetPosition());
 	DropFoodManager::GetInstance()->Update();
 
+	PlayerInventory::GetInstance()->Update();
 
 #pragma region プレイヤーの攻撃時コライダー（ごちゃつくけど楽なので一旦ここで）
 	#ifdef _DEBUG
@@ -201,6 +207,16 @@ void GamePlayScene::Update() {
 		bool hitAnimal = false;
 		if (hit.has_value()) {
 			hitAnimal = spawnAnimals_->DamageAnimalByCollider(hit->collider);
+		}
+
+		const auto hit2 = CollisionManager::GetInstance()->RaycastClosest(
+			ray,
+			kRayMaxDistance,
+			{ "RabbitMeet", "BoarMeet", "DeerMeet" } // 判定を取るタグをここに追加
+		);
+
+		if (hit2.has_value()) {
+			hitAnimal = DropFoodManager::GetInstance()->DropByCollider(hit2->collider);
 		}
 
 	#ifdef _DEBUG
@@ -252,6 +268,7 @@ void GamePlayScene::Update() {
 	stageManager_->DrawImGuiDebug();
 	judgeManager_->DrawImGuiDebug();
 	spawnAnimals_->BornAnimalsDebug();
+	PlayerInventory::GetInstance()->Debug();
 
 	CollisionManager::GetInstance()->DrawImGuiDebug();
 	DrawScreenEffectDebugWindow();

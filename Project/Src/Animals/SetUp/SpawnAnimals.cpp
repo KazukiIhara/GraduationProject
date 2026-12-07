@@ -12,19 +12,13 @@ void SpawnAnimals::Update(const LGF::Vector3& playerPosition, const LGF::Vector3
 
 #endif // _DEBUG
 
-	if (isDebug) {
-		BornAnimalsDebug();
-	}
-	else {
+	if (!isDebug) {
 		BornAnimals();
 	}
 
 	for (auto& animal : animals_) {
 		animal->SetCharHanPosition(charHanPosition);
 		animal->SetPlayerPosition(playerPosition);
-		if (LGF::Key::Space.Press()) {
-			animal->Damage();// とりあえずspaceでダメージを食らう判定をとっている
-		}
 		animal->Update();
 	}
 

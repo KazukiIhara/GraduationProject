@@ -25,6 +25,7 @@ public:
 	/// <param name="position">倒した動物の位置</param>
 	void ActivationDropFood(const LGF::Vector3& position, const std::string& name);
 
+	bool DropByCollider(LGF::Collision::ColliderHandle colliderHandle);
 
 private:
 
