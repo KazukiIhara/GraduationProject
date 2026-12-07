@@ -26,6 +26,11 @@ public:
 	static LGF::Vector3 Lerp(LGF::Vector3 start, LGF::Vector3 end, float t);
 
 	/// <summary>
+	/// 注視点、上下の角度（ラジアン）、距離からカメラ位置を求める
+	/// </summary>
+	static LGF::Vector3 CalculateCameraPosition(const LGF::Vector3& target, float pitch, float distance);
+
+	/// <summary>
 	/// 見えない場所
 	/// </summary>
 	/// <returns></returns>

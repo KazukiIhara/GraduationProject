@@ -7,6 +7,7 @@
 
 #include <algorithm>
 
+#include "AppMath/AppMath.h"
 #include "Collision/CollisionManager.h"
 #include "Input/XboxController.h"
 #include "DebugDraw/DebugDraw.h"
@@ -15,6 +16,10 @@
 using namespace LGF;
 
 namespace {
+
+constexpr Vector3 kCookingCameraTarget = {0.0f, 2.02f, 0.0f}; // 調理画面の中心
+constexpr float kCookingCameraPitch = 0.93f; // ラジアン
+constexpr float kCookingCameraDistance = 4.08f;
 
 Physics::PhysicsWorldSettings MakePhysicsWorldSettings() {
 	Physics::PhysicsWorldSettings settings{};
@@ -128,25 +133,27 @@ void GamePlayScene::Update() {
 		}
 	} else {
 		// 料理モード中はカメラ固定
-		camera_.translation = {0.0f, 4.7f, -2.6f};
 		camera_.yaw = 0.0f;
-		camera_.pitch = 0.8f;
+		camera_.pitch = kCookingCameraPitch;
+		camera_.translation = AppMath::CalculateCameraPosition(
+			kCookingCameraTarget,
+			kCookingCameraPitch,
+			kCookingCameraDistance);
 	}
 	prevCookingMode = currentCookingMode;
 
 	/* プレイヤー更新 */
 	auto& cookingSystem = cookingController_->GetCookingSystem();
-	player_->Update(camera_.yaw, !cookingSystem.IsStoveActive());
+	player_->Update(camera_.yaw);
 	UpdateStoveInput();
 	// カメラの位置をプレイヤーに追従させる
 	if (Key::Num1.Trigger()) { // Num1キーで有効状態切替
 		isCameraFollowEnabled_ = !isCameraFollowEnabled_;
 	}
-	if (isCameraFollowEnabled_) {
+	const bool useFirstPersonCameraFollow = isCameraFollowEnabled_ && !player_->IsCookingMode();
+	if (useFirstPersonCameraFollow) {
 		camera_.translation = player_->GetEyePosition();
 	}
-
-	const bool useFirstPersonCameraFollow = isCameraFollowEnabled_ && !player_->IsCookingMode();
 
 	/* 調理器具マネージャーの更新（プレイヤーの料理モード状態を伝達） */
 	cookingController_->Update(
@@ -228,6 +235,11 @@ void GamePlayScene::Update() {
 
 	/* UI更新 */
 	uiManager_->Update();
+	uiManager_->UpdateCookingStatus(
+		cookingController_->GetWok().GetBasePosition(),
+		camera_.translation,
+		ingredientManager_->GetCookingFriedRice().GetScores(),
+		player_->IsCookingMode() && cookingSystem.IsStoveActive());
 
 #ifdef _DEBUG
 	if (ImGui::Begin("GamePlay Debug")) {

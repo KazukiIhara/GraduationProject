@@ -41,7 +41,7 @@ void Player::Initialize() {
 	});
 }
 
-void Player::Update(float cameraYaw, bool canLeaveCookingMode) {
+void Player::Update(float cameraYaw) {
 	/* 中華レンジのインタラクト用センサー判定 */
 	auto events = CollisionManager::GetInstance()->GetEvents(colliderHandle_);
 
@@ -57,7 +57,7 @@ void Player::Update(float cameraYaw, bool canLeaveCookingMode) {
 	checkSensor(events.enter);
 	checkSensor(events.stay);
 
-	UpdateCookingMode(canLeaveCookingMode);
+	UpdateCookingMode();
 
 	if (isCookingMode_) {
 		position_ = kCookingWarpPosition;
@@ -123,16 +123,14 @@ void Player::Update(float cameraYaw, bool canLeaveCookingMode) {
 	CollisionManager::GetInstance()->SetShape(colliderHandle_, updateAABB);
 }
 
-void Player::UpdateCookingMode(bool canLeaveCookingMode) {
+void Player::UpdateCookingMode() {
 	justEnteredCookingMode_ = false;
 	if (!IsCookingInteractTriggered()) {
 		return;
 	}
 
 	if (isCookingMode_) {
-		if (canLeaveCookingMode) {
-			isCookingMode_ = false;
-		}
+		isCookingMode_ = false;
 		return;
 	}
 

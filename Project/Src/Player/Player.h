@@ -25,7 +25,7 @@ public:
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(float cameraYaw, bool canLeaveCookingMode = true);
+	void Update(float cameraYaw);
 
 	/// <summary>
 	/// 描画処理
@@ -106,7 +106,7 @@ private:
 	/// <param name="outMoveDir"></param>
 	/// <returns></returns>
 	bool ProcessInput(LGF::Vector3& outMoveDir);
-	void UpdateCookingMode(bool canLeaveCookingMode);
+	void UpdateCookingMode();
 	bool IsCookingInteractTriggered() const;
 
 private:
