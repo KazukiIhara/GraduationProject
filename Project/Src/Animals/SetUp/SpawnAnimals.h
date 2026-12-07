@@ -35,6 +35,13 @@ public:
 	/// <returns></returns>
 	bool DamageAnimalByCollider(LGF::Collision::ColliderHandle hitCollider);
 
+	/// <summary>
+	/// コライダーが生きている動物に紐づいているかを確認（レティクルの色変更用）
+	/// </summary>
+	/// <param name="collider"></param>
+	/// <returns></returns>
+	bool IsValidAnimalCollider(LGF::Collision::ColliderHandle collider) const;
+
 	const std::list<std::unique_ptr<BaseAnimal>>& GetAnimals() const { return animals_; }
 
 	/// <summary>

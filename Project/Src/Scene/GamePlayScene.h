@@ -36,6 +36,12 @@ public:
 	/// </summary>
 	void UpdateCamera();
 
+	/// <summary>
+	/// カーソルの表示状態を反映
+	/// </summary>
+	/// <param name="visible"></param>
+	void ApplyCursorVisibility(bool visible);
+
 #ifdef _DEBUG
 	/// <summary>
 	/// 画面効果のデバッグUIを描画
@@ -65,6 +71,8 @@ private:
 	const float kPitchLimit = 1.55f; // Pitchの回転制限
 
 	const float kRayMaxDistance = 15.0f; // プレイヤーの攻撃時リーチ
+
+	const float kSkyBoxRotationSpeed_ = 0.025f; // Skyboxの回転速度
 
 	// =========================================================
 	// Member Variables
@@ -192,6 +200,8 @@ private:
 	bool isMouseCameraEnabled_ = false;
 	// カメラのプレイヤー追従の有効状態
 	bool isCameraFollowEnabled_ = false;
+	// カーソルの表示状態
+	bool isCursorVisible_ = true;
 
 	// プレイヤーの攻撃判定用
 	bool isAttackRayActiveThisFrame_ = false; // 攻撃判定発生時フラグ

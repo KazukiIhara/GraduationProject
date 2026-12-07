@@ -1,6 +1,7 @@
 #include "GamePlayScene.h"
 
 #include <imgui.h>
+#include "Windows.h"
 
 #include "LGF/Input.h"
 #include "LGF/System.h"
@@ -35,12 +36,24 @@ Physics::PhysicsWorldSettings MakePhysicsWorldSettings() {
 	return settings;
 }
 
+void TextBoolColored(const char* label, bool value, const char* trueText = "true", const char* falseText = "false") {
+	ImGui::Text("%s :", label);
+	ImGui::SameLine();
+
+	// true = 赤文字、false = 青文字
+	const ImVec4 color = value ? ImVec4(1.0f, 0.25f, 0.25f, 1.0f) : ImVec4(0.25f, 0.6f, 1.0f, 1.0f);
+
+	ImGui::PushStyleColor(ImGuiCol_Text, color);
+	ImGui::Text("%s", value ? trueText : falseText);
+	ImGui::PopStyleColor();
+
 std::filesystem::path ResolveCombatEffectPath(const char* fileName) {
 	std::filesystem::path p1 = std::filesystem::path("../Assets/Effects/Effekseer") / fileName;
 	if (std::filesystem::exists(p1)) {
 		return p1;
 	}
 	return std::filesystem::path("Assets/Effects/Effekseer") / fileName;
+
 }
 
 } // namespace
@@ -148,10 +161,17 @@ GamePlayScene::GamePlayScene(const InitData& init)
 }
 
 GamePlayScene::~GamePlayScene() {
+
+	// シーン終了時はカーソルを表示状態に戻す（タイトル/リザルトで専用カーソルを作るなら消す）
+	isCursorVisible_ = true;
+	ApplyCursorVisibility(true);
+
+
 	DropFoodManager::GetInstance()->Clear();
 	animalDustTrackers_.clear();
 	dropFoodGlowHandles_.clear();
 	combatEffectWorld_.Clear();
+
 #ifdef _DEBUG
 	if (Graphics3D::IsValid(postProcessProfile_)) {
 		Graphics3D::ResetPostProcessProfile();
@@ -166,6 +186,17 @@ void GamePlayScene::Update() {
 		ChangeScene(SceneNames::FeatureShowcase);
 		return;
 	}
+
+
+	/* カーソル表示状態切り替え */
+	if (Key::Num3.Trigger()) {
+		isCursorVisible_ = !isCursorVisible_;
+		ApplyCursorVisibility(isCursorVisible_);
+	}
+
+	/* UI更新 */
+	uiManager_->Update();
+
 
 	/* カメラ操作 */
 	static bool prevCookingMode = false;
@@ -248,14 +279,30 @@ void GamePlayScene::Update() {
 	}
 	DropFoodManager::GetInstance()->Update();
 
+
+#pragma region スカイボックスの回転処理
+	const float skyboxDeltatime = static_cast<float>(System::DeltaTime());
+	skybox_.rotation += kSkyBoxRotationSpeed_ * skyboxDeltatime;
+
+	if (skybox_.rotation > Math::PI) {
+		skybox_.rotation -= Math::TWO_PI;
+	} else if (skybox_.rotation < -Math::PI) {
+		skybox_.rotation += Math::TWO_PI;
+	}
+#pragma endregion
+
 	PlayerInventory::GetInstance()->Update();
+
 
 #pragma region プレイヤーの攻撃時コライダー（ごちゃつくけど楽なので一旦ここで）
 	#ifdef _DEBUG
 	isAttackRayActiveThisFrame_ = false;
 	#endif
 
-	if (cookingController_->GetLadle().JustStartedAttack()) {
+	bool isTargetLocked = false;
+	std::optional<LGF::Collision::WorldRaycastHit> hitOpt;
+
+	if (!player_->IsCookingMode()) {
 		// カメラから前方方向ベクトルを算出
 		const LGF::Matrix4x4 pitchMat = Math::MakeRotateXMatrix(camera_.pitch);
 		const LGF::Matrix4x4 yawMat = Math::MakeRotateYMatrix(camera_.yaw);
@@ -268,11 +315,20 @@ void GamePlayScene::Update() {
 		ray.origin = rayOrigin;
 		ray.direction = forwardDir;
 
-		const auto hit = CollisionManager::GetInstance()->RaycastClosest(
+		hitOpt = CollisionManager::GetInstance()->RaycastClosest(
 			ray, 
 			kRayMaxDistance, 
 			{"Rabbit_body", "Boar_body", "Deer_body"} // 判定を取るタグをここに追加（動物など）
 		);
+
+
+		if (hitOpt.has_value()) {
+			isTargetLocked = spawnAnimals_->IsValidAnimalCollider(hitOpt->collider);
+		}
+
+		// 攻撃開始時にヒットしていればダメージを与える
+		if (isTargetLocked && cookingController_->GetLadle().JustStartedAttack()) {
+			spawnAnimals_->DamageAnimalByCollider(hitOpt->collider);
 
 		bool hitAnimal = false;
 		if (hit.has_value()) {
@@ -297,19 +353,24 @@ void GamePlayScene::Update() {
 
 		if (hit2.has_value()) {
 			hitAnimal = DropFoodManager::GetInstance()->DropByCollider(hit2->collider);
+
 		}
 
 	#ifdef _DEBUG
 		isAttackRayActiveThisFrame_ = true;
 		attackRayStart_ = rayOrigin;
 		// ヒット位置があればそこまで、なければ最大距離まで線分を伸ばす
-		attackRayEnd_ = hit.has_value() 
-			? (rayOrigin + forwardDir * hit->hit.distance) 
+		attackRayEnd_ = hitOpt.has_value() 
+			? (rayOrigin + forwardDir * hitOpt->hit.distance) 
 			: (rayOrigin + forwardDir * kRayMaxDistance);
-		attackRayColor_ = hit.has_value() 
+		attackRayColor_ = hitOpt.has_value() 
 			? Vector4 {0.0f, 1.0f, 0.0f, 1.0f} // ヒット時は緑
 		    : Vector4{1.0f, 0.0f, 0.0f, 1.0f}; // 未ヒット時は赤
 	#endif
+	}
+
+	if (uiManager_ && uiManager_->GetReticleUI()) {
+		uiManager_->GetReticleUI()->SetAttackTargetLocked(isTargetLocked);
 	}
 
 #pragma endregion
@@ -536,14 +597,13 @@ void GamePlayScene::Update() {
 		ImGui::Text("fps : %.2f", ImGui::GetIO().Framerate);
 		ImGui::Separator();
 
-		ImGui::Text("Num1 : Toggle Camera Follow");
-		ImGui::SameLine();
-		ImGui::Text("[%s]", isCameraFollowEnabled_ ? "Enabled" : "Disabled");
+		TextBoolColored("Num1 : Camera Follow", isCameraFollowEnabled_, "Enabled", "Disabled");
+		TextBoolColored("Num2 : Mouse Camera", isMouseCameraEnabled_, "Enabled", "Disabled");
+		TextBoolColored("Num3 : Cursor", isCursorVisible_, "Visible", "Hidden");
+		if (ImGui::Checkbox("Cursor Visible", &isCursorVisible_)) {
+			ApplyCursorVisibility(isCursorVisible_);
+		}
 
-		// 現在の設定状態
-		ImGui::Text("Num2 : Toggle Mouse Camera");
-		ImGui::SameLine();
-		ImGui::Text("[%s]", isMouseCameraEnabled_ ? "Enabled" : "Disabled");
 		ImGui::Text("U : Open Feature Showcase");
 
 		ImGui::Separator();
@@ -686,6 +746,14 @@ void GamePlayScene::UpdateCamera() {
 
 	// Pitchの回転制限
 	camera_.pitch = std::clamp(camera_.pitch, -kPitchLimit, kPitchLimit);
+}
+
+void GamePlayScene::ApplyCursorVisibility(bool visible) {
+	if (visible) {
+		while (ShowCursor(TRUE) < 0) {}
+	} else {
+		while (ShowCursor(FALSE) >= 0) {}
+	}
 }
 
 #ifdef _DEBUG

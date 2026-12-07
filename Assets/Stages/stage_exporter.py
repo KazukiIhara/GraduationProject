@@ -57,19 +57,17 @@ class STAGE_OT_spawn_model(bpy.types.Operator):
         if not bpy.data.is_saved:
             self.report({'ERROR'}, "先にBlenderファイルを保存してください（相対パス解決のため）")
             return {'CANCELLED'}
-        
+
         # 現在地: GraduationProject/Assets/Stages/
         blend_dir = os.path.dirname(bpy.data.filepath)
-        
+
         # 1つ上の階層(Assets)に戻り、Modelsフォルダへのパスを構築
         # 例: Assets/Models/environment/tree/tree_01/tree_01.gltf
         models_base_dir = os.path.abspath(os.path.join(blend_dir, "..", "Models"))
 
         # パスの組み立て（モデル名と同名のフォルダがある構成、または直下の構成両方に対応）
-        # パターンA: Models/sub_dir/model_name/model_name.gltf
         model_file_path = os.path.join(models_base_dir, self.sub_dir, self.model_name, f"{self.model_name}.gltf")
-        
-        # パターンBで見つからない場合、Models/sub_dir/model_name.gltf も探索
+
         if not os.path.exists(model_file_path):
             model_file_path = os.path.join(models_base_dir, self.sub_dir, f"{self.model_name}.gltf")
 
@@ -78,29 +76,50 @@ class STAGE_OT_spawn_model(bpy.types.Operator):
             model_file_path = os.path.join(models_base_dir, self.sub_dir, self.model_name, f"{self.model_name}.glb")
         if not os.path.exists(model_file_path):
             model_file_path = os.path.join(models_base_dir, self.sub_dir, f"{self.model_name}.glb")
-            
+
         if not os.path.exists(model_file_path):
             self.report({'ERROR'}, f"モデルファイルが見つかりません:\n{model_file_path}")
             return {'CANCELLED'}
 
+        # インポート前の既存オブジェクトを記録
+        before_objs = set(bpy.data.objects)
+
         # Blenderの標準glTFインポーターを実行
         bpy.ops.import_scene.gltf(filepath=model_file_path)
 
-        # インポートされたオブジェクトを指定のコレクションに割り当てる
-        imported_objects = context.selected_objects
-        if imported_objects:
-            col_name = self.category
-            if col_name not in bpy.data.collections:
-                new_col = bpy.data.collections.new(col_name)
-                context.scene.collection.children.link(new_col)
-            else:
-                new_col = bpy.data.collections[col_name]
+        # 今回インポートされたオブジェクトを特定
+        imported_objects = [obj for obj in bpy.data.objects if obj not in before_objs]
 
-            for obj in imported_objects:
-                for old_col in obj.users_collection:
-                    old_col.objects.unlink(obj)
-                new_col.objects.link(obj)
-                obj.name = self.model_name
+        # 不要なオブジェクト（非メッシュやICO球などの補助メッシュ）を除外・削除
+        mesh_objects = []
+        exclude_keywords = ("icosphere", "ico", "debug", "helper", "collider")
+
+        for obj in imported_objects:
+            name_lower = obj.name.lower()
+            is_unwanted_mesh = any(key in name_lower for key in exclude_keywords)
+
+            if obj.type != 'MESH' or is_unwanted_mesh:
+                bpy.data.objects.remove(obj, do_unlink=True)
+            else:
+                mesh_objects.append(obj)
+
+        if not mesh_objects:
+            self.report({'WARNING'}, f"配置可能なメッシュが見つかりませんでした: {self.model_name}")
+            return {'CANCELLED'}
+
+        # 残ったメッシュオブジェクトを指定のコレクションに割り当てる
+        col_name = self.category
+        if col_name not in bpy.data.collections:
+            new_col = bpy.data.collections.new(col_name)
+            context.scene.collection.children.link(new_col)
+        else:
+            new_col = bpy.data.collections[col_name]
+
+        for idx, obj in enumerate(mesh_objects):
+            for old_col in obj.users_collection:
+                old_col.objects.unlink(obj)
+            new_col.objects.link(obj)
+            obj.name = self.model_name if len(mesh_objects) == 1 else f"{self.model_name}_{idx+1:02d}"
 
         self.report({'INFO'}, f"配置しました: {self.model_name}")
         return {'FINISHED'}
@@ -245,6 +264,13 @@ class VIEW3D_PT_stage_manager_panel(bpy.types.Panel):
         op.model_name = "grass_01"
         op.category = "Environment"
 
+        # キノコ01配置ボタン
+        row = layout.row()
+        op = row.operator(STAGE_OT_spawn_model.bl_idname, text="キノコ01を配置")
+        op.sub_dir = "environment/mushroom_01"
+        op.model_name = "mushroom_01"
+        op.category = "Environment"
+        
         ### 家具モデル
 
         # カウンター配置ボタン

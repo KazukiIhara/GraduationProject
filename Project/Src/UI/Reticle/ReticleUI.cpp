@@ -24,11 +24,13 @@ void ReticleUI::Update() {
 	// 調理モードに応じて表示非表示を切り替える
 	player_->IsCookingMode() ? isDisplay_ = false : isDisplay_ = true;
 
+	// 攻撃判定の有無によって色を変更
+	reticleColor_ = isAttackTargetLocked_ ? Color::Red : Color::White;
 }
 
 void ReticleUI::Draw() const {
 	// Reticleの描画
 	if (isDisplay_) {
-		sprite_.Draw();
+		sprite_.Draw(reticleColor_);
 	}
 }
