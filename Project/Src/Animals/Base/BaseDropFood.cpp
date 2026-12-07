@@ -31,3 +31,7 @@ void BaseDropFood::Draw() {
 	object_.Draw(worldMatrix);
 }
 
+void BaseDropFood::PickUp() {
+	isPickUp_ = true;
+}
+

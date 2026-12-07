@@ -107,6 +107,11 @@ public:
 	/// <returns></returns>
 	LGF::Collision::ColliderHandle GetBodyColliderHandle() const { return bodyColliderHandle_; }
 
+	/// <summary>
+	/// 攻撃予備動作中かどうかを取得
+	/// </summary>
+	bool IsAnticipatingAttack() const { return !isAttack_ && anticipationTime_ > 0.0f; }
+
 protected:
 	/// <summary>
 	/// 予備動作フラグ

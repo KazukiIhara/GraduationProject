@@ -35,6 +35,15 @@ public:
 	/// <returns></returns>
 	bool DamageAnimalByCollider(LGF::Collision::ColliderHandle hitCollider);
 
+	const std::list<std::unique_ptr<BaseAnimal>>& GetAnimals() const { return animals_; }
+
+	/// <summary>
+	/// 動物が死亡アニメーション後に消滅した瞬間のコールバックを設定
+	/// </summary>
+	void SetOnAnimalDisappear(std::function<void(const LGF::Vector3&)> callback) {
+		onAnimalDisappear_ = std::move(callback);
+	}
+
 private:
 
 	/// <summary>
@@ -84,5 +93,8 @@ private:
 
 	float playerArea_ = 5.0f;//プレイヤーの間合い
 	float charHanArea_ = 5.0f;//炒飯の間合い
+
+	// 動物消滅時の通知コールバック
+	std::function<void(const LGF::Vector3&)> onAnimalDisappear_;
 };
 
