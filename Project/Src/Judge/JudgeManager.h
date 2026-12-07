@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "JudgeMan.h"
-#include "JudgeTable.h"
 
 class CookingSystem;
 
@@ -35,7 +34,12 @@ public:
 	/// </summary>
 	void DrawImGuiDebug();
 
-	JudgeMan* GetJudgeMan() const { return man_.get(); }
+	JudgeMan* GetJudgeMan() const { return judgeMan_.get(); }
+
+	/// <summary>
+	/// 最後に審査した評価結果を取得
+	/// </summary>
+	const CookingParameters::JudgeEvaluation& GetLatestEvaluation() const { return latestEvaluation_; }
 
 private:
 	// =========================================================
@@ -43,8 +47,10 @@ private:
 	// =========================================================
 
 	// インスタンス
-	std::unique_ptr<JudgeMan> man_;
-	std::unique_ptr<JudgeTable> table_;
+	std::unique_ptr<JudgeMan> judgeMan_;
 	
+	// 最新の評価結果
+	CookingParameters::JudgeEvaluation latestEvaluation_{};
+
 };
 

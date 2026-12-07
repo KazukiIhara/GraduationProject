@@ -32,7 +32,7 @@ namespace ConversationData {
 	inline const std::unordered_map<std::string, std::vector<std::string_view>> rating = {
 		{
 			"rateS", {
-				"おまえやりますねスギィ！",
+				"なんと...！素晴らしい！！！",
 				"「チャーハンマスター」\nの称号を与えよう！"
 			}
 		},

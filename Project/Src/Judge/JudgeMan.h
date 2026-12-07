@@ -6,7 +6,6 @@
 #include "CookingController/CookingParameters.h"
 
 class Player;
-class CookingSystem;
 
 
 enum class JudgeManState
@@ -17,6 +16,7 @@ enum class JudgeManState
 
 // =========================================================
 // 審査員クラス
+// モデルの描画、会話の管理などを行う
 // =========================================================
 class JudgeMan
 {
@@ -33,7 +33,7 @@ public:
 	/// <summary>
 	/// 更新処理
 	/// </summary>
-	void Update(const Player* player, const LGF::DebugCamera3D& camera, CookingSystem* cookingSystem = nullptr);
+	void Update(const Player* player, const LGF::DebugCamera3D& camera);
 
 	/// <summary>
 	/// 描画処理
@@ -45,14 +45,9 @@ public:
 	/// </summary>
 	void DrawImGuiDebug();
 
-	/// <summary>
-	/// 最後に審査した評価結果を取得
-	/// </summary>
-	const CookingParameters::JudgeEvaluation& GetLatestEvaluation() const { return latestEvaluation_; }
-	
-	bool HasEvaluation() const { return hasEvaluation_; }
-
 	bool GetIsNearJudgeMan() const { return isNearJudgeMan_; }
+
+	void SetEvaluationGrade(CookingParameters::JudgeGrade grade) { grade_ = grade; }
 
 private:
 	// =========================================================
@@ -83,10 +78,6 @@ private:
 	LGF::Model model_{ "../Assets/Models/judgeman/normal/judgeman.gltf" }; // モデル
 	LGF::ModelAnimator modelAnimator_{ model_ };
 
-	LGF::ModelAnimationPlayOptions optEating;
-	LGF::Model modelEating_{ "../Assets/Models/judgeman/eating/judgeman_Eating.gltf" }; // 食べるモデル
-	LGF::ModelAnimator modelEatingAnimator_{ modelEating_ };
-
 	LGF::Vector3 position_{}; // 現在の位置
 	LGF::Vector3 rotation_{}; // 現在の回転
 
@@ -94,10 +85,9 @@ private:
 	JudgeManState state_ = JudgeManState::JudgeManState_Idle; // 審査員の状態
 	const float talkDistance_ = 8.0f; // プレイヤーとの会話距離
 
-	// 最新の評価結果
-	CookingParameters::JudgeEvaluation latestEvaluation_{};
-	bool hasEvaluation_ = false;
-
 	bool isNearJudgeMan_ = false; // 審査員の範囲内にいるか
+
+	//評価変数
+	CookingParameters::JudgeGrade grade_ = CookingParameters::JudgeGrade::None; // 評価ランク
 };
 

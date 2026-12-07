@@ -143,10 +143,11 @@ struct CookingParameters
 
 	enum class JudgeGrade
 	{
-		S_Rank, // 究極の炒飯（Sランク）
-		A_Rank,   // 合格・美味（Aランク）
-		B_Rank,  // ギリギリ認める（Bランク）
-		C_Rank // 認められない！（Cランク・不合格）
+		None,		// 評価なし
+		S_Rank,		// 究極の炒飯（Sランク）
+		A_Rank,		// 合格・美味（Aランク）
+		B_Rank,		// ギリギリ認める（Bランク）
+		C_Rank		// 認められない！（Cランク・不合格）
 	};
 
 	struct JudgeEvaluation
