@@ -11,6 +11,8 @@ void UIManager::Initialize() {
 	operationActionUI_->Initialize();
 	operationCookUI_ = std::make_unique<OperationCookUI>();
 	operationCookUI_->Initialize();
+	cookingStatusUI_ = std::make_unique<CookingStatusUI>();
+	cookingStatusUI_->Initialize();
 	canTalkUI_ = std::make_unique<CanTalkUI>();
 	canTalkUI_->Initialize();
 }
@@ -24,12 +26,17 @@ void UIManager::Update() {
 	canTalkUI_->Update();
 }
 
+void UIManager::UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const FriedRiceScores& scores, bool isVisible) {
+	cookingStatusUI_->Update(wokBasePosition, cameraPosition, scores, isVisible);
+}
+
 void UIManager::Draw() const {
 	reticleUI_->Draw();
 	cookInteractUI_->Draw();
 	cookEndUI_->Draw();
 	operationActionUI_->Draw();
 	operationCookUI_->Draw();
+	cookingStatusUI_->Draw();
 	canTalkUI_->Draw();
 }
 
