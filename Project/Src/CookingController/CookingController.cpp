@@ -1,5 +1,8 @@
 #include "CookingController.h"
 
+#include <cmath>
+#include "LGF/System.h"
+
 #include "imgui.h"
 
 CookingController::CookingController(LGF::Physics::PhysicsWorld& physicsWorld, LGF::Physics::PhysicsParticleRenderGroupHandle riceRenderGroup) {
@@ -65,6 +68,31 @@ void CookingController::Update(bool isCookingMode, bool justEnteredCookingMode, 
 	// 各調理器具の更新
 	wok_->Update();
 	ladle_->Update(isCookingMode, canCook, *wok_);
+
+	const float dt = static_cast<float>(LGF::System::DeltaTime());
+
+	// 鍋振りのトリガー検知
+	const bool currentShaking = wok_->IsAnimationPlaying();
+	if (!prevWokShaking_ && currentShaking) {
+		WokShakeDirection direction = WokShakeDirection::Vertical;
+		ShakeStrengthLevel strength = ShakeStrengthLevel::Medium;
+		cookingSystem_->OnWokShake(direction, strength);
+	}
+	prevWokShaking_ = currentShaking;
+
+	// おたまのスイング量から炒め強度を反映
+	const float currentOffsetZ = ladle_->GetCurrentSwingOffsetZ();
+	const float deltaOffsetZ = currentOffsetZ - prevLadleOffsetZ_;
+	cookingSystem_->ProcessLadleSwing(deltaOffsetZ, dt);
+	prevLadleOffsetZ_ = currentOffsetZ;
+
+	// 調理システム更新（パラメータ・SE・調理VFX更新）
+	cookingSystem_->Update(
+		dt,
+		isCookingMode,
+		currentShaking,
+		std::abs(ladle_->GetSwingNormalized())
+	);
 }
 
 void CookingController::Draw() const {

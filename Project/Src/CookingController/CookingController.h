@@ -157,5 +157,9 @@ private:
 	std::unique_ptr<CookingSystem> cookingSystem_;
 
 	bool wasCookingMode_ = false;
+
+	// 直前の鍋振り・おたま状態（トリガー検知用）
+	bool prevWokShaking_ = false;
+	float prevLadleOffsetZ_ = 0.0f;
 };
 
