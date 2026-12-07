@@ -46,6 +46,7 @@ void TextBoolColored(const char* label, bool value, const char* trueText = "true
 	ImGui::PushStyleColor(ImGuiCol_Text, color);
 	ImGui::Text("%s", value ? trueText : falseText);
 	ImGui::PopStyleColor();
+}
 
 std::filesystem::path ResolveCombatEffectPath(const char* fileName) {
 	std::filesystem::path p1 = std::filesystem::path("../Assets/Effects/Effekseer") / fileName;
@@ -316,11 +317,8 @@ void GamePlayScene::Update() {
 		ray.direction = forwardDir;
 
 		hitOpt = CollisionManager::GetInstance()->RaycastClosest(
-			ray, 
-			kRayMaxDistance, 
-			{"Rabbit_body", "Boar_body", "Deer_body"} // 判定を取るタグをここに追加（動物など）
+		    ray, kRayMaxDistance, {"Rabbit_body", "Boar_body", "Deer_body"} // 判定を取るタグをここに追加（動物など）
 		);
-
 
 		if (hitOpt.has_value()) {
 			isTargetLocked = spawnAnimals_->IsValidAnimalCollider(hitOpt->collider);
@@ -330,320 +328,293 @@ void GamePlayScene::Update() {
 		if (isTargetLocked && cookingController_->GetLadle().JustStartedAttack()) {
 			spawnAnimals_->DamageAnimalByCollider(hitOpt->collider);
 
-		bool hitAnimal = false;
-		if (hit.has_value()) {
-			hitAnimal = spawnAnimals_->DamageAnimalByCollider(hit->collider);
-			if (hitAnimal && attackHitEffect_.IsValid() && attackHitEffectScale_ > 0.01f) {
-				const Vector3 hitPos = rayOrigin + forwardDir * hit->hit.distance;
-				const float s = attackHitEffectScale_;
-				combatEffectWorld_.Play(
-					attackHitEffect_,
-					Transform3D{
-						.scale = { s, s, s },
-						.translation = hitPos,
-					});
+			bool hitAnimal = false;
+			if (hitOpt.has_value()) {
+				hitAnimal = spawnAnimals_->DamageAnimalByCollider(hitOpt->collider);
+				if (hitAnimal && attackHitEffect_.IsValid() && attackHitEffectScale_ > 0.01f) {
+					const Vector3 hitPos = rayOrigin + forwardDir * hitOpt->hit.distance;
+					const float s = attackHitEffectScale_;
+					combatEffectWorld_.Play(
+					    attackHitEffect_, Transform3D{
+					                          .scale = {s, s, s},
+					                          .translation = hitPos,
+                    });
+				}
 			}
+
+			const auto hit2 = CollisionManager::GetInstance()->RaycastClosest(
+			    ray, kRayMaxDistance, {"RabbitMeet", "BoarMeet", "DeerMeet"} // 判定を取るタグをここに追加
+			);
+
+			if (hit2.has_value()) {
+				hitAnimal = DropFoodManager::GetInstance()->DropByCollider(hit2->collider);
+			}
+
+#ifdef _DEBUG
+			isAttackRayActiveThisFrame_ = true;
+			attackRayStart_ = rayOrigin;
+			// ヒット位置があればそこまで、なければ最大距離まで線分を伸ばす
+			attackRayEnd_ = hitOpt.has_value() ? (rayOrigin + forwardDir * hitOpt->hit.distance) : (rayOrigin + forwardDir * kRayMaxDistance);
+			attackRayColor_ = hitOpt.has_value() ? Vector4{0.0f, 1.0f, 0.0f, 1.0f}  // ヒット時は緑
+			                                     : Vector4{1.0f, 0.0f, 0.0f, 1.0f}; // 未ヒット時は赤
+#endif
 		}
 
-		const auto hit2 = CollisionManager::GetInstance()->RaycastClosest(
-			ray,
-			kRayMaxDistance,
-			{ "RabbitMeet", "BoarMeet", "DeerMeet" } // 判定を取るタグをここに追加
-		);
-
-		if (hit2.has_value()) {
-			hitAnimal = DropFoodManager::GetInstance()->DropByCollider(hit2->collider);
-
+		if (uiManager_ && uiManager_->GetReticleUI()) {
+			uiManager_->GetReticleUI()->SetAttackTargetLocked(isTargetLocked);
 		}
-
-	#ifdef _DEBUG
-		isAttackRayActiveThisFrame_ = true;
-		attackRayStart_ = rayOrigin;
-		// ヒット位置があればそこまで、なければ最大距離まで線分を伸ばす
-		attackRayEnd_ = hitOpt.has_value() 
-			? (rayOrigin + forwardDir * hitOpt->hit.distance) 
-			: (rayOrigin + forwardDir * kRayMaxDistance);
-		attackRayColor_ = hitOpt.has_value() 
-			? Vector4 {0.0f, 1.0f, 0.0f, 1.0f} // ヒット時は緑
-		    : Vector4{1.0f, 0.0f, 0.0f, 1.0f}; // 未ヒット時は赤
-	#endif
-	}
-
-	if (uiManager_ && uiManager_->GetReticleUI()) {
-		uiManager_->GetReticleUI()->SetAttackTargetLocked(isTargetLocked);
-	}
 
 #pragma endregion
 
-	// 足元のローポリ土煙（プレイヤー）
-	{
-		const Vector3& playerPos = player_->GetPosition();
-		bool isPlayerMoving = false;
-		if (hasPrevPlayerPosition_) {
-			const float dx = playerPos.x - prevPlayerPosition_.x;
-			const float dz = playerPos.z - prevPlayerPosition_.z;
-			isPlayerMoving = (dx * dx + dz * dz) > 0.0004f;
-		}
-		const bool shouldEmitPlayerDust = !player_->IsCookingMode()
-			&& (player_->IsDashing() || isPlayerMoving)
-			&& runDustEffect_.IsValid()
-			&& runDustEffectScale_ > 0.01f;
-
-		if (shouldEmitPlayerDust) {
-			const float s = player_->IsDashing() ? runDustEffectScale_ : (runDustEffectScale_ * 0.65f);
-			const Transform3D tf{
-				.scale = { s, s, s },
-				.translation = { playerPos.x, std::max(0.0f, playerPos.y - 2.0f), playerPos.z },
-			};
-			if (!combatEffectWorld_.IsPlaying(playerRunDustHandle_)) {
-				playerRunDustHandle_ = combatEffectWorld_.Play(runDustEffect_, tf);
-			} else {
-				combatEffectWorld_.SetTransform(playerRunDustHandle_, tf);
+		// 足元のローポリ土煙（プレイヤー）
+		{
+			const Vector3& playerPos = player_->GetPosition();
+			bool isPlayerMoving = false;
+			if (hasPrevPlayerPosition_) {
+				const float dx = playerPos.x - prevPlayerPosition_.x;
+				const float dz = playerPos.z - prevPlayerPosition_.z;
+				isPlayerMoving = (dx * dx + dz * dz) > 0.0004f;
 			}
-		} else if (combatEffectWorld_.IsPlaying(playerRunDustHandle_)) {
-			combatEffectWorld_.Stop(playerRunDustHandle_);
-		}
-		prevPlayerPosition_ = playerPos;
-		hasPrevPlayerPosition_ = true;
-	}
+			const bool shouldEmitPlayerDust = !player_->IsCookingMode() && (player_->IsDashing() || isPlayerMoving) && runDustEffect_.IsValid() && runDustEffectScale_ > 0.01f;
 
-	// 足元のローポリ土煙（動物：ウサギはジャンプ踏み切り/着地、イノシシ・シカは後方土煙）
-	{
-		std::unordered_set<const BaseAnimal*> activeAnimals;
-		for (const auto& animal : spawnAnimals_->GetAnimals()) {
-			if (!animal) {
-				continue;
-			}
-			activeAnimals.insert(animal.get());
-			auto& tracker = animalDustTrackers_[animal.get()];
-			const Vector3& pos = animal->GetPosition();
-			const bool isRabbit = (dynamic_cast<const Rabbit*>(animal.get()) != nullptr);
-
-			if (isRabbit) {
-				if (combatEffectWorld_.IsPlaying(tracker.handle)) {
-					combatEffectWorld_.Stop(tracker.handle);
-				}
-
-				const bool isAirborne = (pos.y > 2.15f);
-				if (!animal->IsDead()
-					&& !animal->IsDelete()
-					&& tracker.initialized
-					&& rabbitHopDustEffect_.IsValid()
-					&& rabbitHopDustEffectScale_ > 0.01f) {
-					const bool justJumped = (!tracker.wasAirborne && isAirborne);
-					const bool justLanded = (tracker.wasAirborne && !isAirborne);
-					if (justJumped || justLanded) {
-						const float s = justLanded
-							? (rabbitHopDustEffectScale_ * 1.15f)
-							: rabbitHopDustEffectScale_;
-						combatEffectWorld_.Play(
-							rabbitHopDustEffect_,
-							Transform3D{
-								.scale = { s, s, s },
-								.translation = { pos.x, 0.0f, pos.z },
-							});
-					}
-				}
-				tracker.wasAirborne = isAirborne;
-			} else {
-				bool isMoving = false;
-				float dirX = 0.0f;
-				float dirZ = 0.0f;
-				if (tracker.initialized) {
-					const float dx = pos.x - tracker.prevPosition.x;
-					const float dz = pos.z - tracker.prevPosition.z;
-					const float distSq = dx * dx + dz * dz;
-					if (distSq > 0.0004f) {
-						isMoving = true;
-						const float dist = std::sqrt(distSq);
-						dirX = dx / dist;
-						dirZ = dz / dist;
-					}
-				}
-
-				const bool shouldEmit = !animal->IsDead()
-					&& !animal->IsDelete()
-					&& isMoving
-					&& runDustEffect_.IsValid()
-					&& runDustEffectScale_ > 0.01f;
-
-				if (shouldEmit) {
-					float backOffset = 1.0f;
-					if (dynamic_cast<const Boar*>(animal.get()) != nullptr) {
-						backOffset = boarDustBackOffset_;
-					} else if (dynamic_cast<const Deer*>(animal.get()) != nullptr) {
-						backOffset = deerDustBackOffset_;
-					}
-
-					const float s = runDustEffectScale_;
-					const Transform3D tf{
-						.scale = { s, s, s },
-						.translation = { pos.x - dirX * backOffset, 0.0f, pos.z - dirZ * backOffset },
-					};
-					if (!combatEffectWorld_.IsPlaying(tracker.handle)) {
-						tracker.handle = combatEffectWorld_.Play(runDustEffect_, tf);
-					} else {
-						combatEffectWorld_.SetTransform(tracker.handle, tf);
-					}
-				} else if (combatEffectWorld_.IsPlaying(tracker.handle)) {
-					combatEffectWorld_.Stop(tracker.handle);
-				}
-			}
-
-			// 攻撃予告（「！」マーク）エフェクト制御（全動物共通）
-			{
-				float headOffsetY = 2.5f;
-				if (dynamic_cast<const Deer*>(animal.get()) != nullptr) {
-					headOffsetY = 3.4f;
-				} else if (dynamic_cast<const Boar*>(animal.get()) != nullptr) {
-					headOffsetY = 2.4f;
-				} else if (isRabbit) {
-					headOffsetY = 2.2f;
-				}
-
-				const bool isAlive = (!animal->IsDead() && !animal->IsDelete());
-				const bool isAnticipating = isAlive && animal->IsAnticipatingAttack();
-				const float alertScale = enemyAlertEffectScale_;
-				const Transform3D alertTf{
-					.scale = { alertScale, alertScale, alertScale },
-					.translation = { pos.x, pos.y + headOffsetY, pos.z },
-				};
-
-				if (!tracker.wasAnticipating
-					&& isAnticipating
-					&& enemyAlertEffect_.IsValid()
-					&& enemyAlertEffectScale_ > 0.01f) {
-					tracker.alertHandle = combatEffectWorld_.Play(enemyAlertEffect_, alertTf);
-				}
-
-				if (combatEffectWorld_.IsPlaying(tracker.alertHandle)) {
-					if (!isAlive) {
-						combatEffectWorld_.Stop(tracker.alertHandle);
-					} else {
-						combatEffectWorld_.SetTransform(tracker.alertHandle, alertTf);
-					}
-				}
-				tracker.wasAnticipating = isAnticipating;
-			}
-
-			tracker.prevPosition = pos;
-			tracker.initialized = true;
-		}
-
-		for (auto it = animalDustTrackers_.begin(); it != animalDustTrackers_.end();) {
-			if (activeAnimals.find(it->first) == activeAnimals.end()) {
-				if (combatEffectWorld_.IsPlaying(it->second.handle)) {
-					combatEffectWorld_.Stop(it->second.handle);
-				}
-				if (combatEffectWorld_.IsPlaying(it->second.alertHandle)) {
-					combatEffectWorld_.Stop(it->second.alertHandle);
-				}
-				it = animalDustTrackers_.erase(it);
-			} else {
-				++it;
-			}
-		}
-	}
-
-	// ドロップ食材のキラキラ目印
-	{
-		std::unordered_set<const BaseDropFood*> activeFoods;
-		for (const auto& food : DropFoodManager::GetInstance()->GetDropFoods()) {
-			if (!food || food->IsPickUp()) {
-				continue;
-			}
-			activeFoods.insert(food.get());
-			auto& handle = dropFoodGlowHandles_[food.get()];
-			if (dropFoodGlowEffect_.IsValid() && dropFoodGlowEffectScale_ > 0.01f) {
-				const float s = dropFoodGlowEffectScale_;
+			if (shouldEmitPlayerDust) {
+				const float s = player_->IsDashing() ? runDustEffectScale_ : (runDustEffectScale_ * 0.65f);
 				const Transform3D tf{
-					.scale = { s, s, s },
-					.translation = food->GetPosition(),
+				    .scale = {s, s, s},
+				    .translation = {playerPos.x, std::max(0.0f, playerPos.y - 2.0f), playerPos.z},
 				};
-				if (!combatEffectWorld_.IsPlaying(handle)) {
-					handle = combatEffectWorld_.Play(dropFoodGlowEffect_, tf);
+				if (!combatEffectWorld_.IsPlaying(playerRunDustHandle_)) {
+					playerRunDustHandle_ = combatEffectWorld_.Play(runDustEffect_, tf);
 				} else {
-					combatEffectWorld_.SetTransform(handle, tf);
+					combatEffectWorld_.SetTransform(playerRunDustHandle_, tf);
 				}
-			} else if (combatEffectWorld_.IsPlaying(handle)) {
-				combatEffectWorld_.Stop(handle);
+			} else if (combatEffectWorld_.IsPlaying(playerRunDustHandle_)) {
+				combatEffectWorld_.Stop(playerRunDustHandle_);
+			}
+			prevPlayerPosition_ = playerPos;
+			hasPrevPlayerPosition_ = true;
+		}
+
+		// 足元のローポリ土煙（動物：ウサギはジャンプ踏み切り/着地、イノシシ・シカは後方土煙）
+		{
+			std::unordered_set<const BaseAnimal*> activeAnimals;
+			for (const auto& animal : spawnAnimals_->GetAnimals()) {
+				if (!animal) {
+					continue;
+				}
+				activeAnimals.insert(animal.get());
+				auto& tracker = animalDustTrackers_[animal.get()];
+				const Vector3& pos = animal->GetPosition();
+				const bool isRabbit = (dynamic_cast<const Rabbit*>(animal.get()) != nullptr);
+
+				if (isRabbit) {
+					if (combatEffectWorld_.IsPlaying(tracker.handle)) {
+						combatEffectWorld_.Stop(tracker.handle);
+					}
+
+					const bool isAirborne = (pos.y > 2.15f);
+					if (!animal->IsDead() && !animal->IsDelete() && tracker.initialized && rabbitHopDustEffect_.IsValid() && rabbitHopDustEffectScale_ > 0.01f) {
+						const bool justJumped = (!tracker.wasAirborne && isAirborne);
+						const bool justLanded = (tracker.wasAirborne && !isAirborne);
+						if (justJumped || justLanded) {
+							const float s = justLanded ? (rabbitHopDustEffectScale_ * 1.15f) : rabbitHopDustEffectScale_;
+							combatEffectWorld_.Play(
+							    rabbitHopDustEffect_, Transform3D{
+							                              .scale = {s,     s,    s    },
+							                              .translation = {pos.x, 0.0f, pos.z},
+                            });
+						}
+					}
+					tracker.wasAirborne = isAirborne;
+				} else {
+					bool isMoving = false;
+					float dirX = 0.0f;
+					float dirZ = 0.0f;
+					if (tracker.initialized) {
+						const float dx = pos.x - tracker.prevPosition.x;
+						const float dz = pos.z - tracker.prevPosition.z;
+						const float distSq = dx * dx + dz * dz;
+						if (distSq > 0.0004f) {
+							isMoving = true;
+							const float dist = std::sqrt(distSq);
+							dirX = dx / dist;
+							dirZ = dz / dist;
+						}
+					}
+
+					const bool shouldEmit = !animal->IsDead() && !animal->IsDelete() && isMoving && runDustEffect_.IsValid() && runDustEffectScale_ > 0.01f;
+
+					if (shouldEmit) {
+						float backOffset = 1.0f;
+						if (dynamic_cast<const Boar*>(animal.get()) != nullptr) {
+							backOffset = boarDustBackOffset_;
+						} else if (dynamic_cast<const Deer*>(animal.get()) != nullptr) {
+							backOffset = deerDustBackOffset_;
+						}
+
+						const float s = runDustEffectScale_;
+						const Transform3D tf{
+						    .scale = {s,                         s,    s                        },
+						    .translation = {pos.x - dirX * backOffset, 0.0f, pos.z - dirZ * backOffset},
+						};
+						if (!combatEffectWorld_.IsPlaying(tracker.handle)) {
+							tracker.handle = combatEffectWorld_.Play(runDustEffect_, tf);
+						} else {
+							combatEffectWorld_.SetTransform(tracker.handle, tf);
+						}
+					} else if (combatEffectWorld_.IsPlaying(tracker.handle)) {
+						combatEffectWorld_.Stop(tracker.handle);
+					}
+				}
+
+				// 攻撃予告（「！」マーク）エフェクト制御（全動物共通）
+				{
+					float headOffsetY = 2.5f;
+					if (dynamic_cast<const Deer*>(animal.get()) != nullptr) {
+						headOffsetY = 3.4f;
+					} else if (dynamic_cast<const Boar*>(animal.get()) != nullptr) {
+						headOffsetY = 2.4f;
+					} else if (isRabbit) {
+						headOffsetY = 2.2f;
+					}
+
+					const bool isAlive = (!animal->IsDead() && !animal->IsDelete());
+					const bool isAnticipating = isAlive && animal->IsAnticipatingAttack();
+					const float alertScale = enemyAlertEffectScale_;
+					const Transform3D alertTf{
+					    .scale = {alertScale, alertScale,          alertScale},
+					    .translation = {pos.x,      pos.y + headOffsetY, pos.z     },
+					};
+
+					if (!tracker.wasAnticipating && isAnticipating && enemyAlertEffect_.IsValid() && enemyAlertEffectScale_ > 0.01f) {
+						tracker.alertHandle = combatEffectWorld_.Play(enemyAlertEffect_, alertTf);
+					}
+
+					if (combatEffectWorld_.IsPlaying(tracker.alertHandle)) {
+						if (!isAlive) {
+							combatEffectWorld_.Stop(tracker.alertHandle);
+						} else {
+							combatEffectWorld_.SetTransform(tracker.alertHandle, alertTf);
+						}
+					}
+					tracker.wasAnticipating = isAnticipating;
+				}
+
+				tracker.prevPosition = pos;
+				tracker.initialized = true;
+			}
+
+			for (auto it = animalDustTrackers_.begin(); it != animalDustTrackers_.end();) {
+				if (activeAnimals.find(it->first) == activeAnimals.end()) {
+					if (combatEffectWorld_.IsPlaying(it->second.handle)) {
+						combatEffectWorld_.Stop(it->second.handle);
+					}
+					if (combatEffectWorld_.IsPlaying(it->second.alertHandle)) {
+						combatEffectWorld_.Stop(it->second.alertHandle);
+					}
+					it = animalDustTrackers_.erase(it);
+				} else {
+					++it;
+				}
 			}
 		}
 
-		for (auto it = dropFoodGlowHandles_.begin(); it != dropFoodGlowHandles_.end();) {
-			if (activeFoods.find(it->first) == activeFoods.end()) {
-				if (combatEffectWorld_.IsPlaying(it->second)) {
-					combatEffectWorld_.Stop(it->second);
+		// ドロップ食材のキラキラ目印
+		{
+			std::unordered_set<const BaseDropFood*> activeFoods;
+			for (const auto& food : DropFoodManager::GetInstance()->GetDropFoods()) {
+				if (!food || food->IsPickUp()) {
+					continue;
 				}
-				it = dropFoodGlowHandles_.erase(it);
-			} else {
-				++it;
+				activeFoods.insert(food.get());
+				auto& handle = dropFoodGlowHandles_[food.get()];
+				if (dropFoodGlowEffect_.IsValid() && dropFoodGlowEffectScale_ > 0.01f) {
+					const float s = dropFoodGlowEffectScale_;
+					const Transform3D tf{
+					    .scale = {s, s, s},
+					    .translation = food->GetPosition(),
+					};
+					if (!combatEffectWorld_.IsPlaying(handle)) {
+						handle = combatEffectWorld_.Play(dropFoodGlowEffect_, tf);
+					} else {
+						combatEffectWorld_.SetTransform(handle, tf);
+					}
+				} else if (combatEffectWorld_.IsPlaying(handle)) {
+					combatEffectWorld_.Stop(handle);
+				}
+			}
+
+			for (auto it = dropFoodGlowHandles_.begin(); it != dropFoodGlowHandles_.end();) {
+				if (activeFoods.find(it->first) == activeFoods.end()) {
+					if (combatEffectWorld_.IsPlaying(it->second)) {
+						combatEffectWorld_.Stop(it->second);
+					}
+					it = dropFoodGlowHandles_.erase(it);
+				} else {
+					++it;
+				}
 			}
 		}
-	}
 
-	/* 戦闘エフェクト更新 */
-	combatEffectWorld_.Update(static_cast<float>(System::DeltaTime()));
+		/* 戦闘エフェクト更新 */
+		combatEffectWorld_.Update(static_cast<float>(System::DeltaTime()));
 
-	/* コリジョンマネージャー更新 */
-	CollisionManager::GetInstance()->Step();
+		/* コリジョンマネージャー更新 */
+		CollisionManager::GetInstance()->Step();
 
-	/* UI更新 */
-	uiManager_->Update();
+		/* UI更新 */
+		uiManager_->Update();
 
 #ifdef _DEBUG
-	if (ImGui::Begin("GamePlay Debug")) {
+		if (ImGui::Begin("GamePlay Debug")) {
 
-		ImGui::Text("fps : %.2f", ImGui::GetIO().Framerate);
-		ImGui::Separator();
+			ImGui::Text("fps : %.2f", ImGui::GetIO().Framerate);
+			ImGui::Separator();
 
-		TextBoolColored("Num1 : Camera Follow", isCameraFollowEnabled_, "Enabled", "Disabled");
-		TextBoolColored("Num2 : Mouse Camera", isMouseCameraEnabled_, "Enabled", "Disabled");
-		TextBoolColored("Num3 : Cursor", isCursorVisible_, "Visible", "Hidden");
-		if (ImGui::Checkbox("Cursor Visible", &isCursorVisible_)) {
-			ApplyCursorVisibility(isCursorVisible_);
+			TextBoolColored("Num1 : Camera Follow", isCameraFollowEnabled_, "Enabled", "Disabled");
+			TextBoolColored("Num2 : Mouse Camera", isMouseCameraEnabled_, "Enabled", "Disabled");
+			TextBoolColored("Num3 : Cursor", isCursorVisible_, "Visible", "Hidden");
+			if (ImGui::Checkbox("Cursor Visible", &isCursorVisible_)) {
+				ApplyCursorVisibility(isCursorVisible_);
+			}
+
+			ImGui::Text("U : Open Feature Showcase");
+
+			ImGui::Separator();
+
+			// カメラ情報
+			ImGui::DragFloat3("Camera Position", &camera_.translation.x, 0.05f);
+			ImGui::DragFloat("Camera Yaw", &camera_.yaw, 0.01f, -6.28f, 6.28f);
+			ImGui::DragFloat("Camera Pitch", &camera_.pitch, 0.01f, -1.57f, 1.57f);
+
+			ImGui::Separator();
+			ImGui::Text(
+			    "Combat VFX: Hit[%s] Disappear[%s] Dust[%s] Hop[%s] Alert[%s] Glow[%s] Pickup[%s]", attackHitEffect_.IsValid() ? "OK" : "NG", enemyDisappearEffect_.IsValid() ? "OK" : "NG",
+			    runDustEffect_.IsValid() ? "OK" : "NG", rabbitHopDustEffect_.IsValid() ? "OK" : "NG", enemyAlertEffect_.IsValid() ? "OK" : "NG", dropFoodGlowEffect_.IsValid() ? "OK" : "NG",
+			    itemPickupEffect_.IsValid() ? "OK" : "NG");
+			ImGui::SliderFloat("Attack Hit Scale", &attackHitEffectScale_, 0.1f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Enemy Disappear Scale", &enemyDisappearEffectScale_, 0.1f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Run Dust Scale", &runDustEffectScale_, 0.1f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Rabbit Hop Scale", &rabbitHopDustEffectScale_, 0.1f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Enemy Alert Scale", &enemyAlertEffectScale_, 0.1f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Boar Dust Back", &boarDustBackOffset_, 0.0f, 5.0f, "%.2f m");
+			ImGui::SliderFloat("Deer Dust Back", &deerDustBackOffset_, 0.0f, 5.0f, "%.2f m");
+			ImGui::SliderFloat("Drop Glow Scale", &dropFoodGlowEffectScale_, 0.1f, 3.0f, "%.2f");
+			ImGui::SliderFloat("Item Pickup Scale", &itemPickupEffectScale_, 0.1f, 3.0f, "%.2f");
 		}
+		ImGui::End();
 
-		ImGui::Text("U : Open Feature Showcase");
+		player_->DrawImGuiDebug();
+		cookingController_->DrawImGuiDebug();
+		ingredientManager_->DrawImGuiDebug();
+		stageManager_->DrawImGuiDebug();
+		judgeManager_->DrawImGuiDebug();
+		spawnAnimals_->BornAnimalsDebug();
+		PlayerInventory::GetInstance()->Debug();
 
-		ImGui::Separator();
-
-		// カメラ情報
-		ImGui::DragFloat3("Camera Position", &camera_.translation.x, 0.05f);
-		ImGui::DragFloat("Camera Yaw", &camera_.yaw, 0.01f, -6.28f, 6.28f);
-		ImGui::DragFloat("Camera Pitch", &camera_.pitch, 0.01f, -1.57f, 1.57f);
-
-		ImGui::Separator();
-		ImGui::Text("Combat VFX: Hit[%s] Disappear[%s] Dust[%s] Hop[%s] Alert[%s] Glow[%s] Pickup[%s]",
-			attackHitEffect_.IsValid() ? "OK" : "NG",
-			enemyDisappearEffect_.IsValid() ? "OK" : "NG",
-			runDustEffect_.IsValid() ? "OK" : "NG",
-			rabbitHopDustEffect_.IsValid() ? "OK" : "NG",
-			enemyAlertEffect_.IsValid() ? "OK" : "NG",
-			dropFoodGlowEffect_.IsValid() ? "OK" : "NG",
-			itemPickupEffect_.IsValid() ? "OK" : "NG");
-		ImGui::SliderFloat("Attack Hit Scale", &attackHitEffectScale_, 0.1f, 3.0f, "%.2f");
-		ImGui::SliderFloat("Enemy Disappear Scale", &enemyDisappearEffectScale_, 0.1f, 3.0f, "%.2f");
-		ImGui::SliderFloat("Run Dust Scale", &runDustEffectScale_, 0.1f, 3.0f, "%.2f");
-		ImGui::SliderFloat("Rabbit Hop Scale", &rabbitHopDustEffectScale_, 0.1f, 3.0f, "%.2f");
-		ImGui::SliderFloat("Enemy Alert Scale", &enemyAlertEffectScale_, 0.1f, 3.0f, "%.2f");
-		ImGui::SliderFloat("Boar Dust Back", &boarDustBackOffset_, 0.0f, 5.0f, "%.2f m");
-		ImGui::SliderFloat("Deer Dust Back", &deerDustBackOffset_, 0.0f, 5.0f, "%.2f m");
-		ImGui::SliderFloat("Drop Glow Scale", &dropFoodGlowEffectScale_, 0.1f, 3.0f, "%.2f");
-		ImGui::SliderFloat("Item Pickup Scale", &itemPickupEffectScale_, 0.1f, 3.0f, "%.2f");
+		CollisionManager::GetInstance()->DrawImGuiDebug();
+		DrawScreenEffectDebugWindow();
 	}
-	ImGui::End();
-
-	player_->DrawImGuiDebug();
-	cookingController_->DrawImGuiDebug();
-	ingredientManager_->DrawImGuiDebug();
-	stageManager_->DrawImGuiDebug();
-	judgeManager_->DrawImGuiDebug();
-	spawnAnimals_->BornAnimalsDebug();
-	PlayerInventory::GetInstance()->Debug();
-
-	CollisionManager::GetInstance()->DrawImGuiDebug();
-	DrawScreenEffectDebugWindow();
 #endif
 }
 
