@@ -126,23 +126,27 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 				// 会話が終了した場合、審査員の状態をJP_Tastingに切り替える
 				state_ = JudgeManState::JP_Tasting;
 				// 試食用のアニメーションモデルに切り替える
-				optTasting.loop = false; // 試食アニメーションはループしない
+				optTasting.loop = true; // 試食アニメーションはループしない
 				modelAnimatorTasting_.Play("Eat", optTasting);	// 試食アニメーションを再生
 				// メッセージを非表示にする
 				message_->SetIsDisplay(false);
+				// 試食タイマーをリセット
+				tastingTimer_ = 0.0f;
 			}
 		}
 	}
 	// 審査員がJP_Tasting状態のとき
 	else if (state_ == JudgeManState::JP_Tasting) {
 		// 試食中の処理
-		
+		tastingTimer_ += (float)System::DeltaTime();
+
 		// 一旦アニメーションを終えたらIdle状態に戻す
-		if (!modelAnimatorTasting_.IsPlaying()) {
+		if (tastingTimer_ > tastingTime_) {
 			state_ = JudgeManState::Idle;
+			// 感想用のアニメーションモデルに切り替える
+			modelAnimator_.Play("Idle", opt);
+			tastingTimer_ = 0.0f; // タイマーをリセット
 		}
-		// 感想用のアニメーションモデルに切り替える
-		modelAnimator_.Play("Idle", opt);
 	}
 
 

@@ -96,9 +96,12 @@ private:
 
 	//会話変数
 	JudgeManState state_ = JudgeManState::Idle; // 審査員の状態
-	const float talkDistance_ = 8.0f; // プレイヤーとの会話距離
+	const float talkDistance_ = 10.0f; // プレイヤーとの会話距離
 
 	bool isNearJudgeMan_ = false; // 審査員の範囲内にいるか
+
+	const float tastingTime_ = 2.0f; // 試食時間
+	float tastingTimer_ = 0.0f; // 試食タイマー
 
 	//評価変数
 	CookingParameters::JudgeGrade grade_ = CookingParameters::JudgeGrade::None; // 評価ランク
