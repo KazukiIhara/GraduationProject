@@ -5,6 +5,7 @@
 #include "OperationAction/OperationActionUI.h"
 #include "OperationCook/OperationCookUI.h"
 #include "CanTalk/CanTalkUI.h"
+#include "InventoryUI.h"
 
 #include <memory>
 
@@ -42,5 +43,6 @@ private:
 	std::unique_ptr<OperationActionUI> operationActionUI_;
 	std::unique_ptr<OperationCookUI> operationCookUI_;
 	std::unique_ptr<CanTalkUI> canTalkUI_;
+	std::unique_ptr<InventoryUI> inventoryUI_;
 };
 

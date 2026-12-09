@@ -13,6 +13,8 @@ void UIManager::Initialize() {
 	operationCookUI_->Initialize();
 	canTalkUI_ = std::make_unique<CanTalkUI>();
 	canTalkUI_->Initialize();
+	inventoryUI_ = std::make_unique<InventoryUI>();
+	inventoryUI_->Initialize();
 }
 
 void UIManager::Update() {
@@ -22,6 +24,7 @@ void UIManager::Update() {
 	operationActionUI_->Update();
 	operationCookUI_->Update();
 	canTalkUI_->Update();
+	inventoryUI_->Update();
 }
 
 void UIManager::Draw() const {
@@ -31,6 +34,7 @@ void UIManager::Draw() const {
 	operationActionUI_->Draw();
 	operationCookUI_->Draw();
 	canTalkUI_->Draw();
+	inventoryUI_->Draw();
 }
 
 void UIManager::SetPlayer(Player* player) {
