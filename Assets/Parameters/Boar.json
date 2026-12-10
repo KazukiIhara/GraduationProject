@@ -21,7 +21,7 @@
   },
   "moveSpeed": {
     "type": "Float",
-    "value": 3.0
+    "value": 1.5
   },
   "name": {
     "type": "String",

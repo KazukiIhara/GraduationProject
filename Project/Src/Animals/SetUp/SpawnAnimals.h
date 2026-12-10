@@ -87,7 +87,8 @@ private:
 
 	int charhanLevel_ = 2;//レベルごとに登場する動物が変化
 
-	const uint32_t kMaxAnimalSpawn_ = 10;//動物最大配置数
+	const uint32_t kMaxAnimalSpawn_ = 3;//動物最大配置数
+	
 
 	//デバッグ版処理(任意に敵を召喚できる処理)
 	bool isDebug = false;
