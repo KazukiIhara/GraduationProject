@@ -25,12 +25,13 @@ JudgeMan::JudgeMan() {
 
 }
 
-void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
+bool JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 	message_->Update(camera);
+	bool receivedDish = false;
 	const auto xboxController = XboxController::Get();
-	const bool isTalkTriggered = Key::C.Trigger() ||
+	const bool isTalkTriggered = !player->IsCookingMode() && (Key::C.Trigger() ||
 		(xboxController.has_value() &&
-			xboxController->Button(GamepadButtonCode::South).Trigger());
+			xboxController->Button(GamepadButtonCode::South).Trigger()));
 
 	// 審査員がIdle状態のとき
 	if (state_ == JudgeManState::Idle) {
@@ -41,7 +42,7 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 		float distance = Math::Length(playerPos - position_);
 
 		// プレイヤーが一定距離以内にいる場合
-		if (distance <= talkDistance_) {
+		if (!player->IsCookingMode() && distance <= talkDistance_) {
 			// 会話可能UIを表示
 			isNearJudgeMan_ = true;
 
@@ -54,6 +55,7 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 
 				// 審査するかしないかの判定
 				if (grade_ != CookingParameters::JudgeGrade::None) {
+					receivedDish = true;
 					// 審査員の状態をJP_Introductionに切り替える
 					state_ = JudgeManState::JP_Introduction;
 
@@ -154,6 +156,7 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 	//アニメーション更新
 	modelAnimator_.Update((float)System::DeltaTime());
 	modelAnimatorTasting_.Update((float)System::DeltaTime());
+	return receivedDish;
 }
 
 void JudgeMan::Draw() const {

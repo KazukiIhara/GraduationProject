@@ -243,7 +243,7 @@ void GamePlayScene::Update() {
 		player_->IsCookingMode(), 
 		player_->JustEnteredCookingMode(), 
 		player_->GetLeftHandWorldPosition(camera_.pitch), 
-		player_->GetRightHandWorldPosition(camera_.pitch), 
+		player_->GetRightHandWorldPosition(player_->IsCookingMode() ? 0.0f : camera_.pitch),
 		player_->GetRotation(),
 		useFirstPersonCameraFollow,
 		camera_.translation,
@@ -636,6 +636,10 @@ void GamePlayScene::UpdateStoveInput() {
 	auto& cookingSystem = cookingController_->GetCookingSystem();
 	if (cookingSystem.IsStoveActive()) {
 		cookingSystem.FinishCooking();
+		cookingController_->ParkTools();
+		if (cookingSystem.HasCompletedDish()) {
+			ingredientManager_->ClearRice();
+		}
 		return;
 	}
 

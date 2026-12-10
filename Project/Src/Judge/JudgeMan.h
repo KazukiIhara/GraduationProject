@@ -39,9 +39,9 @@ public:
 	JudgeMan();
 
 	/// <summary>
-	/// 更新処理
+	/// 更新処理。完成した皿を受け取ったフレームは true を返す
 	/// </summary>
-	void Update(const Player* player, const LGF::DebugCamera3D& camera);
+	bool Update(const Player* player, const LGF::DebugCamera3D& camera);
 
 	/// <summary>
 	/// 描画処理

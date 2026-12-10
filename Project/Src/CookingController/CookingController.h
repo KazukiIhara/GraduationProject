@@ -4,6 +4,7 @@
 #include "Wok.h"
 #include "Ladle.h"
 #include "CookingSystem.h"
+#include "LGF/Math/MathConstants.h"
 #include "LGF/Physics.h"
 
 // =========================================================
@@ -25,6 +26,11 @@ public:
 	/// 更新処理
 	/// </summary>
 	void Update(bool isCookingMode, bool justEnteredCookingMode, const LGF::Vector3& leftHandPos, const LGF::Vector3& rightHandPos, const LGF::Vector3& playerRot, bool useCameraFollow, const LGF::Vector3& cameraPos, float cameraYaw, float cameraPitch);
+
+	/// <summary>
+	/// 消火後に中華鍋とおたまを調理場に置く
+	/// </summary>
+	void ParkTools();
 
 	/// <summary>
 	/// 描画処理
@@ -144,6 +150,13 @@ private:
 	// 視点正面時の手持ち基本角度
 	const LGF::Vector3 kWokHandBaseRot = {-0.25f, 0.0f, 0.0f};
 	const LGF::Vector3 kLadleHandBaseRot = {-2.0f, 0.0f, -0.25f};
+	const LGF::Vector3 kWokCookingPosition = {0.0f, 2.5f, 0.0f};
+	const LGF::Vector3 kLadleCookingPosition = {0.15f, 3.0f, -0.15f};
+	const LGF::Vector3 kLadleCookingRotation = {-1.35f, 0.0f, -0.25f};
+	const LGF::Vector3 kLadleRestPosition = {3.46f, 2.65f, -0.07f}; // レンジ右側の調理台
+	const LGF::Vector3 kLadleRestRotation = {0.0f, 0.0f, LGF::Math::HALF_PI};
+	const LGF::Vector3 kCameraDishLocalOffset = {0.6f, -0.65f, 2.0f};
+	const LGF::Vector3 kDishScale = {0.4f, 0.4f, 0.4f};
 
 	// =========================================================
 	// Member Variables
@@ -155,8 +168,12 @@ private:
 
 	// 調理シミュレーションシステム
 	std::unique_ptr<CookingSystem> cookingSystem_;
+	LGF::Model completedDishModel_{"../Assets/Models/chahan.gltf"};
+	LGF::Vector3 completedDishPosition_{};
+	LGF::Vector3 completedDishRotation_{};
 
 	bool wasCookingMode_ = false;
+	bool areToolsParked_ = false;
 
 	// 直前の鍋振り・おたま状態（トリガー検知用）
 	bool prevWokShaking_ = false;

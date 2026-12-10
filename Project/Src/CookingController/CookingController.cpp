@@ -16,20 +16,21 @@ void CookingController::Update(bool isCookingMode, bool justEnteredCookingMode, 
 	
 	// 点火中のみ鍋振りと炒め操作を許可
 	const bool canCook = isCookingMode && cookingSystem_->IsStoveActive();
+	const bool hasCompletedDish = cookingSystem_->HasCompletedDish();
 	wok_->SetCanShake(canCook);
-	// 移動モード中のみ攻撃許可（料理中は不可）
-	ladle_->SetCanAttack(!isCookingMode);
 
-	// 調理に入ると鍋と米をコンロ前へ移し、戦闘へ戻ると一緒に手元へ寄せる
 	const bool enteredCookingMode = isCookingMode && (justEnteredCookingMode || !wasCookingMode_);
 	const bool leftCookingMode = !isCookingMode && wasCookingMode_;
 	wasCookingMode_ = isCookingMode;
-	if (enteredCookingMode) {
-		wok_->SetBaseTransform({0.0f, 2.5f, 0.0f}, {0.0f, 0.0f, 0.0f});
+	if (!hasCompletedDish && (enteredCookingMode || (canCook && areToolsParked_))) {
+		areToolsParked_ = false;
+		wok_->SetBaseTransform(kWokCookingPosition, {0.0f, 0.0f, 0.0f});
 		wok_->BeginTransfer(true);
-		ladle_->SetBaseTransform({0.15f, 3.0f, -0.15f}, {-1.35f, 0.0f, -0.25f}, true);
-	// 調理中でなければ両手位置に追従
-	} else if (!isCookingMode) {
+		ladle_->SetBaseTransform(kLadleCookingPosition, kLadleCookingRotation, true);
+	}
+
+	// 調理場に置いてある間は、移動しても調理器具は手元に戻さない
+	if (!isCookingMode && !areToolsParked_) {
 		if (useCameraFollow) {
 			// カメラのPitch・Yawからカメラ回転行列を作成
 			const LGF::Matrix4x4 pitchMat = LGF::Math::MakeRotateXMatrix(cameraPitch);
@@ -61,11 +62,23 @@ void CookingController::Update(bool isCookingMode, bool justEnteredCookingMode, 
 		}
 	}
 
-	if (leftCookingMode) {
+	if (leftCookingMode && !areToolsParked_) {
 		wok_->BeginTransfer(false);
 	}
 
+	if (hasCompletedDish) {
+		completedDishPosition_ = rightHandPos;
+		completedDishRotation_ = {0.0f, playerRot.y, 0.0f};
+		if (useCameraFollow) {
+			const LGF::Matrix4x4 pitchMat = LGF::Math::MakeRotateXMatrix(cameraPitch);
+			const LGF::Matrix4x4 yawMat = LGF::Math::MakeRotateYMatrix(cameraYaw);
+			completedDishPosition_ = cameraPos + LGF::Math::TransformNormal(kCameraDishLocalOffset, pitchMat * yawMat);
+			completedDishRotation_.y = cameraYaw;
+		}
+	}
+
 	// 各調理器具の更新
+	ladle_->SetCanAttack(!isCookingMode && !areToolsParked_);
 	wok_->Update();
 	ladle_->Update(isCookingMode, canCook, *wok_);
 
@@ -95,10 +108,24 @@ void CookingController::Update(bool isCookingMode, bool justEnteredCookingMode, 
 	);
 }
 
+void CookingController::ParkTools() {
+	areToolsParked_ = true;
+	wok_->SetBaseTransform(kWokCookingPosition, {0.0f, 0.0f, 0.0f});
+	ladle_->SetBaseTransform(kLadleRestPosition, kLadleRestRotation, true);
+}
+
 void CookingController::Draw() const {
 	// 各調理器具の描画
 	wok_->Draw();
 	ladle_->Draw();
+
+	if (cookingSystem_->HasCompletedDish() && completedDishModel_.IsValid()) {
+		const LGF::Matrix4x4 worldMatrix = LGF::Math::MakeAffineMatrix(
+			kDishScale,
+			LGF::Math::MakeQuaternion(completedDishRotation_),
+			completedDishPosition_);
+		completedDishModel_.Draw(worldMatrix, LGF::ModelDrawOptions{});
+	}
 }
 
 void CookingController::DrawImGuiDebug() {
