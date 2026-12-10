@@ -90,6 +90,7 @@ private:
 	const uint32_t kMaxAnimalSpawn_ = 3;//動物最大配置数
 	const float kAnimalSpawnInterval_ = 10.0f; // 自動召喚の間隔（秒）
 	float spawnTimer_ = 0.0f;
+	
 
 	//デバッグ版処理(任意に敵を召喚できる処理)
 	bool isDebug = false;
