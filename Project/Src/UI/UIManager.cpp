@@ -33,6 +33,10 @@ void UIManager::UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const L
 	cookingStatusUI_->Update(wokBasePosition, cameraPosition, scores, isVisible);
 }
 
+void UIManager::UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const FriedRiceScores& scores, bool isVisible) {
+	cookingStatusUI_->Update(wokBasePosition, cameraPosition, scores, isVisible);
+}
+
 void UIManager::Draw() const {
 	reticleUI_->Draw();
 	cookInteractUI_->Draw();
