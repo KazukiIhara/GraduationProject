@@ -17,6 +17,6 @@ public:
 private:
 
 	std::string countText_;//文字
-	const LGF::Vector2 kBasePosition = { 20.0f , 720.0f * 0.5f }; // 基準位置
+	const LGF::Vector2 kBasePosition = { 1100.0f , 720.0f * 0.5f }; // 基準位置
 };
 
