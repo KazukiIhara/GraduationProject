@@ -28,10 +28,15 @@ JudgeMan::JudgeMan() {
 bool JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 	message_->Update(camera);
 	bool receivedDish = false;
+	const bool isCookingMode = player->IsCookingMode();
+	// 調理場を出入りするA入力で、そのまま会話を始めないようにする
+	const bool canTalk = !isCookingMode && !wasCookingMode_ && !player->IsNearChineseRange();
+	wasCookingMode_ = isCookingMode;
+	const auto rightJoyCon = JoyCon::Right();
 	const auto xboxController = XboxController::Get();
-	const bool isTalkTriggered = !player->IsCookingMode() && (Key::C.Trigger() ||
-		(xboxController.has_value() &&
-			xboxController->Button(GamepadButtonCode::South).Trigger()));
+	const bool isTalkTriggered = canTalk && (Key::C.Trigger() ||
+		(rightJoyCon.has_value() && rightJoyCon->Button(GamepadButtonCode::East).Trigger()) ||
+		(xboxController.has_value() && xboxController->Button(GamepadButtonCode::South).Trigger()));
 
 	// 審査員がIdle状態のとき
 	if (state_ == JudgeManState::Idle) {
@@ -42,11 +47,11 @@ bool JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 		float distance = Math::Length(playerPos - position_);
 
 		// プレイヤーが一定距離以内にいる場合
-		if (!player->IsCookingMode() && distance <= talkDistance_) {
+		if (canTalk && distance <= talkDistance_) {
 			// 会話可能UIを表示
 			isNearJudgeMan_ = true;
 
-			// CキーまたはXbox Aボタンで会話開始
+			// AボタンまたはCキーで会話開始
 			if (isTalkTriggered) {
 				// メッセージを表示
 				message_->SetIsDisplay(true);

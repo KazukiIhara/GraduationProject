@@ -99,6 +99,7 @@ private:
 	const float talkDistance_ = 10.0f; // プレイヤーとの会話距離
 
 	bool isNearJudgeMan_ = false; // 審査員の範囲内にいるか
+	bool wasCookingMode_ = false; // 前フレームの調理モード
 
 	const float tastingTime_ = 2.0f; // 試食時間
 	float tastingTimer_ = 0.0f; // 試食タイマー
