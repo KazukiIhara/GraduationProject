@@ -25,12 +25,18 @@ JudgeMan::JudgeMan() {
 
 }
 
-void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
+bool JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 	message_->Update(camera);
+	bool receivedDish = false;
+	const bool isCookingMode = player->IsCookingMode();
+	// 調理場を出入りするA入力で、そのまま会話を始めないようにする
+	const bool canTalk = !isCookingMode && !wasCookingMode_ && !player->IsNearChineseRange();
+	wasCookingMode_ = isCookingMode;
+	const auto rightJoyCon = JoyCon::Right();
 	const auto xboxController = XboxController::Get();
-	const bool isTalkTriggered = Key::C.Trigger() ||
-		(xboxController.has_value() &&
-			xboxController->Button(GamepadButtonCode::South).Trigger());
+	const bool isTalkTriggered = canTalk && (Key::C.Trigger() ||
+		(rightJoyCon.has_value() && rightJoyCon->Button(GamepadButtonCode::East).Trigger()) ||
+		(xboxController.has_value() && xboxController->Button(GamepadButtonCode::South).Trigger()));
 
 	// 審査員がIdle状態のとき
 	if (state_ == JudgeManState::Idle) {
@@ -41,11 +47,11 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 		float distance = Math::Length(playerPos - position_);
 
 		// プレイヤーが一定距離以内にいる場合
-		if (distance <= talkDistance_) {
+		if (canTalk && distance <= talkDistance_) {
 			// 会話可能UIを表示
 			isNearJudgeMan_ = true;
 
-			// CキーまたはXbox Aボタンで会話開始
+			// AボタンまたはCキーで会話開始
 			if (isTalkTriggered) {
 				// メッセージを表示
 				message_->SetIsDisplay(true);
@@ -54,6 +60,7 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 
 				// 審査するかしないかの判定
 				if (grade_ != CookingParameters::JudgeGrade::None) {
+					receivedDish = true;
 					// 審査員の状態をJP_Introductionに切り替える
 					state_ = JudgeManState::JP_Introduction;
 
@@ -154,6 +161,7 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 	//アニメーション更新
 	modelAnimator_.Update((float)System::DeltaTime());
 	modelAnimatorTasting_.Update((float)System::DeltaTime());
+	return receivedDish;
 }
 
 void JudgeMan::Draw() const {

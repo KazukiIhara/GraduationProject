@@ -102,9 +102,9 @@ private:
 	void ControllerInput();
 
 	/// <summary>
-	/// 攻撃入力捜査
+	/// 攻撃入力処理
 	/// </summary>
-	void AttackInput();
+	void AttackInput(bool isXboxRightTriggerTriggered);
 
 	/// <summary>
 	/// 攻撃処理更新
@@ -115,7 +115,7 @@ private:
 	/// <summary>
 	/// かき混ぜ操作の入力判定
 	/// </summary>
-	bool IsStirInputPressed() const;
+	bool IsStirInputPressed(bool isXboxRightTriggerPressed) const;
 
 	/// <summary>
 	/// 先端の球コライダーをワールド座標で取得
@@ -178,6 +178,7 @@ private:
 	AttackType currentAttackType_ = AttackType::Horizontal;
 
 	bool canAttack_ = false; // 攻撃の許可（料理中は不可）
+	bool wasXboxRightTriggerPressed_ = false; // 前フレームのRTの押下状態
 
 	bool justStartedAttack_ = false; // 攻撃を始めた瞬間（攻撃判定用のRayに使用）
 };

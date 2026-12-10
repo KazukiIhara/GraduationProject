@@ -15,9 +15,10 @@ void Rabbit::Move() {
 	
 	if (jumpTimer_ <= 0.0f) {
 		startPoint = position_;
-		halfPoint = position_ + Math::Normalize(differenceCharHan);
+		const float jumpDistance = moveSpeed_ * kMoveSpeedScale_;
+		endPoint = startPoint + Math::Normalize(differenceCharHan) * jumpDistance;
+		halfPoint = AppMath::Lerp(startPoint, endPoint, 0.5f);
 		halfPoint.y = kJumpCurvePointY_;
-		endPoint = position_ + (Math::Normalize(differenceCharHan) * moveSpeed_);
 		animator_.Play("Walk");
 	}
 	jumpTimer_ += (float)LGF::System::DeltaTime();

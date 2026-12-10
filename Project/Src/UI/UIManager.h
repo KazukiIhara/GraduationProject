@@ -23,7 +23,7 @@ public:
 
 	void Initialize();
 	void Update();
-	void UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const FriedRiceScores& scores, bool isVisible);
+	void UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const CookingParameters& parameters, bool isVisible);
 	void Draw() const;
 
 	ReticleUI* GetReticleUI() const { return reticleUI_.get(); }

@@ -1,4 +1,5 @@
 #include "SpawnAnimals.h"
+#include "LGF/System.h"
 #include <random>
 
 #include <imgui.h>
@@ -49,6 +50,12 @@ void SpawnAnimals::BornAnimals() {
 		return;
 	}
 
+	spawnTimer_ += static_cast<float>(LGF::System::DeltaTime());
+	if (spawnTimer_ < kAnimalSpawnInterval_) {
+		return;
+	}
+	spawnTimer_ = 0.0f;
+
 	std::random_device device;
 	std::uniform_int_distribution<int> distLevel(0, charhanLevel_);
 	
@@ -62,6 +69,7 @@ void SpawnAnimals::BornAnimalsDebug() {
 	std::random_device device_Debug;
 
 	if (ImGui::Begin("SpawnAnimals Debug")) {
+		ImGui::BeginDisabled(animals_.size() >= kMaxAnimalSpawn_);
 		if (ImGui::Button("Rabbit Spawn")) {
 			RandomAnimalsClass(AnimalLevel::rabbit,device_Debug);
 		}
@@ -71,6 +79,7 @@ void SpawnAnimals::BornAnimalsDebug() {
 		if (ImGui::Button("Boar Spawn")) {
 			RandomAnimalsClass(AnimalLevel::boar, device_Debug);
 		}
+		ImGui::EndDisabled();
 	}
 	ImGui::End();
 #endif // _DEBUG
