@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-struct FriedRiceScores;
+struct CookingParameters;
 
 /// <summary>
 /// 調理中の評価値を鍋の横に表示する3Dパネル
@@ -15,14 +15,14 @@ class CookingStatusUI
 {
 public:
 	void Initialize();
-	void Update(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const FriedRiceScores& scores, bool isVisible);
+	void Update(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const CookingParameters& parameters, bool isVisible);
 	void Draw() const;
 
 private:
 	struct Gauge {
 		LGF::UIHandle fill;
 		std::size_t valueLabelIndex = 0;
-		float x = 0.0f;
+		float y = 0.0f;
 		int value = 0;
 	};
 
@@ -33,8 +33,8 @@ private:
 		float worldUnitsPerPixel = 0.0f;
 	};
 
-	void InitializeGauge(Gauge& gauge, float x, const char* name, const LGF::Vector4& color);
-	void UpdateGauge(Gauge& gauge, int value);
+	void InitializeGauge(Gauge& gauge, float y, const char* name, const LGF::Vector4& color);
+	void UpdateGauge(Gauge& gauge, float value);
 	void ResetPanelPlacement();
 	void UpdatePanelTransform(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition);
 	void DrawLabels() const;
@@ -50,7 +50,7 @@ private:
 	LGF::UIWorld uiWorld_;
 	LGF::Font3D font_;
 	LGF::UIHandle canvas_;
-	std::array<Gauge, 3> gauges_;
+	std::array<Gauge, 4> gauges_;
 	std::vector<Label> labels_;
 	LGF::UITransform3D panelTransform_;
 	LGF::Vector3 panelTranslation_{};

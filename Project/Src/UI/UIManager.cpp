@@ -29,8 +29,8 @@ void UIManager::Update() {
 	inventoryUI_->Update();
 }
 
-void UIManager::UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const FriedRiceScores& scores, bool isVisible) {
-	cookingStatusUI_->Update(wokBasePosition, cameraPosition, scores, isVisible);
+void UIManager::UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const CookingParameters& parameters, bool isVisible) {
+	cookingStatusUI_->Update(wokBasePosition, cameraPosition, parameters, isVisible);
 }
 
 void UIManager::Draw() const {

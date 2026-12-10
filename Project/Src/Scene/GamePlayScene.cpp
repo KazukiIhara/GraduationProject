@@ -573,7 +573,7 @@ void GamePlayScene::Update() {
 	uiManager_->UpdateCookingStatus(
 		cookingController_->GetWok().GetBasePosition(),
 		camera_.translation,
-		ingredientManager_->GetCookingFriedRice().GetScores(),
+		cookingSystem.GetParameters(),
 		player_->IsCookingMode() && cookingSystem.IsStoveActive());
 
 #ifdef _DEBUG
