@@ -14,5 +14,6 @@ namespace SceneNames {
 	inline const std::string AnimalTest = "AnimalTest";
 	inline const std::string GamePlayScene = "GamePlayScene";
 	inline const std::string FeatureShowcase = "FeatureShowcase";
+	inline const std::string TitleScene = "TitleScene";
 
 }
