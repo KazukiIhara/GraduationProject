@@ -123,6 +123,11 @@ private:
 	const LGF::Vector3 kBasePosition = { 0.0f, 2.5f, 0.0f };
 	const LGF::Vector3 kBaseRotation = { 0.0f, 0.0f, 0.0f };
 
+	const float kGyroTiltSensitivity = 0.25f;       // 左Joy-Conジャイロの傾き感度
+	const float kGyroTiltMaxAngle = 0.45f;          // 前後左右の最大傾き角（ラジアン）
+	const float kGyroTiltReturnRate = 8.0f;         // 中央へ戻る速さ（大きいほど早く戻る）
+	const float kGyroTiltDeadZoneRadPerSec = 0.04f; // 角速度ノイズ除去しきい値
+
 	// =========================================================
 	// Member Variables
 	// =========================================================
@@ -151,5 +156,8 @@ private:
 	float animationTime_ = 0.0f; // アニメーションの経過時間（秒）
 
 	bool canShake_ = false; // 鍋振りの許可（料理中のみ許可する）
+
+	LGF::Vector3 gyroTiltOffset_{0.0f, 0.0f, 0.0f}; // ジャイロによる追加傾き（x:前後, z:左右）
+	bool canGyroTilt_ = false;                      // プレイヤー移動中のジャイロ傾き許可フラグ
 };
 

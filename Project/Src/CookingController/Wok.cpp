@@ -160,6 +160,42 @@ void Wok::Update() {
 	}
 
 	UpdatePhysicsShape();
+
+	/* 左Joy-Conのジャイロ操作 */
+	const float returnT = std::clamp(kGyroTiltReturnRate * dt, 0.0f, 1.0f);
+	gyroTiltOffset_.x += (0.0f - gyroTiltOffset_.x) * returnT;
+	gyroTiltOffset_.y = 0.0f;
+	gyroTiltOffset_.z += (0.0f - gyroTiltOffset_.z) * returnT;
+
+	// プレイヤー移動中のみ左Joy-Conジャイロで前後左右に傾ける
+	if (canGyroTilt_ && !isAnimationPlaying_) {
+		const auto leftJoyCon = JoyCon::Left();
+		if (leftJoyCon.has_value() && leftJoyCon->IsConnected() && leftJoyCon->HasGyroscope()) {
+			const Vector3 gyroRate = leftJoyCon->Gyroscope();     // rad/s
+			const Vector3 rotDelta = leftJoyCon->RotationDelta(); // rad
+
+			// 軸の割り当て（x:前後傾き, z:左右傾き）は実機の持ち方・座標系に合わせて調整
+			if (std::abs(gyroRate.x) > kGyroTiltDeadZoneRadPerSec) {
+				gyroTiltOffset_.x += rotDelta.x * kGyroTiltSensitivity;
+			}
+			if (std::abs(gyroRate.y) > kGyroTiltDeadZoneRadPerSec) {
+				gyroTiltOffset_.z += rotDelta.y * kGyroTiltSensitivity;
+			}
+
+			gyroTiltOffset_.x = std::clamp(gyroTiltOffset_.x, -kGyroTiltMaxAngle, kGyroTiltMaxAngle);
+			gyroTiltOffset_.z = std::clamp(gyroTiltOffset_.z, -kGyroTiltMaxAngle, kGyroTiltMaxAngle);
+		}
+	} else {
+		// 通常時は線形補間で追従＋左Joy-Conジャイロの傾き
+		constexpr float kFollowLerpRate = 0.25f;
+		const Vector3 targetRotation{
+			baseRotation_.x + gyroTiltOffset_.x,
+			baseRotation_.y,
+			baseRotation_.z + gyroTiltOffset_.z,
+		};
+		position_ = AppMath::Lerp(position_, basePosition_, kFollowLerpRate);
+		rotation_ = AppMath::Lerp(rotation_, targetRotation, kFollowLerpRate);
+	}
 }
 
 void Wok::BeginTransfer(bool snapPosition) {
