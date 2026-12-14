@@ -73,6 +73,11 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	camera_.yaw = 0.0f;
 	camera_.pitch = 0.3f;
 
+#ifdef _DEBUG // デバッグ時は マウス視点操作 + カメラ追従 を切って開始
+	isMouseCameraEnabled_ = false;
+	isCameraFollowEnabled_ = false;
+#endif
+
 	/* コリジョンマネージャー設定 */
 	auto* collisionManager = CollisionManager::GetInstance();
 	// 一応クリア
@@ -704,10 +709,64 @@ void GamePlayScene::UpdateCamera() {
 		pitchDelta -= rightStick.y * kStickSensitivity * deltaTime;
 	};
 
-	/* 右スティックによる視点操作 */
+	/* 右スティック＋ジャイロによる視点操作 */
 	auto rightJoyCon = JoyCon::Right();
 	if (rightJoyCon.has_value() && rightJoyCon->IsConnected()) {
 		processStickInput(*rightJoyCon);
+
+		if (rightJoyCon->HasGyroscope()) {
+			const Vector3 rawGyro = rightJoyCon->Gyroscope(); // rad/s
+
+			// 最初の60フレームで初期バイアスを取得
+			constexpr int kInitFrames = 60;
+			if (gyroInitSamples_ < kInitFrames) {
+				gyroBias_.x += rawGyro.x;
+				gyroBias_.y += rawGyro.y;
+				gyroBias_.z += rawGyro.z;
+				++gyroInitSamples_;
+				if (gyroInitSamples_ == kInitFrames) {
+					gyroBias_.x /= static_cast<float>(kInitFrames);
+					gyroBias_.y /= static_cast<float>(kInitFrames);
+					gyroBias_.z /= static_cast<float>(kInitFrames);
+				}
+			} else {
+				const Vector3 correctedGyro{
+				    rawGyro.x - gyroBias_.x,
+				    rawGyro.y - gyroBias_.y,
+				    rawGyro.z - gyroBias_.z,
+				};
+
+				// ほぼ完全静止時のみ、ごく緩やかにバイアスを追従
+				const float speedSq = correctedGyro.x * correctedGyro.x + correctedGyro.y * correctedGyro.y + correctedGyro.z * correctedGyro.z;
+				constexpr float kStillSpeedThreshold = 0.015f; // rad/s
+				if (speedSq < kStillSpeedThreshold * kStillSpeedThreshold) {
+					constexpr float kBiasAdaptRate = 0.005f;
+					gyroBias_.x += correctedGyro.x * kBiasAdaptRate;
+					gyroBias_.y += correctedGyro.y * kBiasAdaptRate;
+					gyroBias_.z += correctedGyro.z * kBiasAdaptRate;
+				}
+
+				// しきい値を超えた分だけ滑らかに反映（遅延を抑えるため過度な平滑化は行わない）
+				constexpr float kSoftDeadZone = 0.025f; // rad/s
+				auto applySoftDeadZone = [&](float rate) -> float {
+					const float absRate = std::abs(rate);
+					if (absRate <= kSoftDeadZone) {
+						return 0.0f;
+					}
+					const float sign = (rate >= 0.0f) ? 1.0f : -1.0f;
+					return sign * (absRate - kSoftDeadZone);
+				};
+
+				const float activeYawRate = applySoftDeadZone(correctedGyro.y);
+				const float activePitchRate = applySoftDeadZone(correctedGyro.x);
+
+				const float stepYaw = activeYawRate * deltaTime * kGyroSensitivity * -1.0f;
+				const float stepPitch = activePitchRate * deltaTime * kGyroSensitivity * -1.0f;
+
+				yawDelta += stepYaw;
+				pitchDelta += stepPitch;
+			}
+		}
 	}
 
 	const auto xboxController = XboxController::Get();
@@ -725,9 +784,33 @@ void GamePlayScene::UpdateCamera() {
 		pitchDelta += mouseDelta.y * kMouseSensitivity * deltaTime;
 	}
 
+	/* Yボタンで上下方向のみ中央（pitch = 0.0f）へ戻す */
+	if (!player_->IsCookingMode()) {
+		const bool yTriggered = Key::Y.Trigger() || (rightJoyCon.has_value() && rightJoyCon->IsConnected() && rightJoyCon->Button(GamepadButtonCode::West).Trigger()) ||
+		                        (xboxController.has_value() && xboxController->Button(GamepadButtonCode::West).Trigger());
+
+		if (yTriggered) {
+			isResettingPitchToCenter_ = true;
+		}
+	} else {
+		isResettingPitchToCenter_ = false;
+	}
+
 	// 最終的なカメラ角度に反映
 	camera_.yaw += yawDelta;
-	camera_.pitch += pitchDelta;
+
+	if (isResettingPitchToCenter_) {
+		constexpr float kTargetPitch = 0.0f;
+		const float t = std::clamp(kPitchCenterResetSpeed * deltaTime, 0.0f, 1.0f);
+		camera_.pitch += (kTargetPitch - camera_.pitch) * t;
+
+		if (std::abs(kTargetPitch - camera_.pitch) <= 0.002f) {
+			camera_.pitch = kTargetPitch;
+			isResettingPitchToCenter_ = false;
+		}
+	} else {
+		camera_.pitch += pitchDelta;
+	}
 
 	// Pitchの回転制限
 	camera_.pitch = std::clamp(camera_.pitch, -kPitchLimit, kPitchLimit);

@@ -18,7 +18,7 @@ void Main() {
 	sceneManager.Register<GamePlayScene>(SceneNames::GamePlayScene);
 	sceneManager.Register<FeatureShowcaseScene>(SceneNames::FeatureShowcase);
 	sceneManager.Register<TitleScene>(SceneNames::TitleScene);
-	sceneManager.Change(SceneNames::TitleScene);
+	sceneManager.Change(SceneNames::GamePlayScene);
 
 	bool isGameStart_ = false;
 

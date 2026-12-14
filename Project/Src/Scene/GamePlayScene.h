@@ -74,6 +74,12 @@ private:
 
 	const float kSkyBoxRotationSpeed_ = 0.025f; // Skyboxの回転速度
 
+	const float kGyroSensitivity = 1.0f; // ジャイロ感度（視点操作）
+	const float kGyroDeadZoneRadPerSec = 0.06f; // 角速度のドリフト除去しきい値
+	const float kGyroSmoothFactor = 0.35f; // 平滑化係数
+
+	const float kPitchCenterResetSpeed = 14.0f; // 上下中央戻しの補間速度
+
 	// =========================================================
 	// Member Variables
 	// =========================================================
@@ -197,17 +203,26 @@ private:
 	std::unique_ptr<UIManager> uiManager_;
 
 	// マウス入力による視点操作の有効状態
-	bool isMouseCameraEnabled_ = false;
+	bool isMouseCameraEnabled_ = true;
 	// カメラのプレイヤー追従の有効状態
-	bool isCameraFollowEnabled_ = false;
+	bool isCameraFollowEnabled_ = true;
 	// カーソルの表示状態
-	bool isCursorVisible_ = true;
+	bool isCursorVisible_ = false;
 
 	// プレイヤーの攻撃判定用
 	bool isAttackRayActiveThisFrame_ = false; // 攻撃判定発生時フラグ
 	mutable LGF::Vector3 attackRayStart_ = {0.0f, 0.0f, 0.0f};
 	mutable LGF::Vector3 attackRayEnd_ = {0.0f, 0.0f, 0.0f};
 	mutable LGF::Vector4 attackRayColor_ = {1.0f, 0.2f, 0.2f, 1.0f};
+
+	// ジャイロ視点操作関連
+	bool isGyroCameraEnabled_ = true; // ジャイロ視点操作の有効状態
+	LGF::Vector2 gyroSmoothedDelta_{0.0f, 0.0f}; // 平滑化後の変化値
+	LGF::Vector3 gyroBias_{0.0f, 0.0f, 0.0f}; // 静止時バイアス補正用
+	int gyroCalibrationSamples_ = 0; // キャリブレーションサンプル数
+	int gyroInitSamples_ = 0;
+	LGF::Vector2 gyroSmoothedStep_{0.0f, 0.0f};
+	bool isResettingPitchToCenter_ = false; // Yボタンによる上下中央戻し中フラグ
 
 	// 戦闘エフェクト（攻撃ヒット・敵消滅）
 	LGF::VFX::EffectWorld combatEffectWorld_;
