@@ -1,9 +1,10 @@
 #include "CookingStatusUI.h"
 
-#include "Cooking/CookingFriedRice.h"
+#include "CookingController/CookingParameters.h"
 #include "LGF/LGFMath.h"
 
 #include <algorithm>
+#include <cmath>
 
 #ifdef _DEBUG
 #include <imgui.h>
@@ -19,11 +20,12 @@ namespace {
 	constexpr Vector3 kPanelAngles = {40.0f * Math::DEG_TO_RAD, -16.0f * Math::DEG_TO_RAD, 0.0f};
 	constexpr float kPanelScale = 0.7f;
 	constexpr float kPanelCameraDistance = 2.40f;
-	constexpr Vector2 kPanelSize = {1.30f, 1.04f};
-	constexpr float kGaugeBottom = -0.23f;
-	constexpr float kGaugeHeight = 0.60f;
-	constexpr float kGaugeWidth = 0.17f;
-	constexpr float kGaugeFillWidth = 0.13f;
+	constexpr Vector2 kPanelSize = {1.30f, 0.68f};
+	constexpr float kGaugeStartX = -0.19f;
+	constexpr float kGaugeWidth = 0.58f;
+	constexpr float kGaugeHeight = 0.075f;
+	constexpr float kGaugeFillHeight = 0.055f;
+	constexpr int kGaugeMaxValue = 100;
 	constexpr float kFillDepth = -0.028f;
 	constexpr Vector4 kTextColor = {0.92f, 0.95f, 1.0f, 1.0f};
 
@@ -38,25 +40,25 @@ void CookingStatusUI::Initialize() {
 		.isVisible = false,
 	});
 
-	// パネル面から手前へずらして枠、背景、目盛りを重ねる
+	// パネル面から手前へずらして枠と背景を重ねる
 	AddPanel({}, kPanelSize, {0.22f, 0.33f, 0.46f, 1.0f});
-	AddPanel({0.0f, 0.0f, -0.008f}, {1.278f, 1.018f}, {0.045f, 0.075f, 0.13f, 1.0f});
-	AddLabel({-0.52f, kGaugeBottom + kGaugeHeight, 0.0f}, std::to_string(FriedRiceScores::kMaxValue), kTextColor, 0.0021f);
-	AddPanel({0.05f, kGaugeBottom, -0.013f}, {0.98f, 0.010f}, {0.26f, 0.37f, 0.50f, 1.0f});
+	AddPanel({0.0f, 0.0f, -0.008f}, {1.278f, 0.658f}, {0.045f, 0.075f, 0.13f, 1.0f});
 
-	InitializeGauge(gauges_[0], -0.27f, "火の通り", {1.0f, 0.72f, 0.31f, 1.0f});
-	InitializeGauge(gauges_[1], 0.06f, "ほぐれ", {0.33f, 0.84f, 0.91f, 1.0f});
-	InitializeGauge(gauges_[2], 0.39f, "焦げ", {1.0f, 0.48f, 0.48f, 1.0f});
+	InitializeGauge(gauges_[0], 0.21f, "パラパラ度", {0.33f, 0.84f, 0.91f, 1.0f});
+	InitializeGauge(gauges_[1], 0.07f, "旨味", {1.0f, 0.72f, 0.31f, 1.0f});
+	InitializeGauge(gauges_[2], -0.07f, "ボリューム", {0.52f, 0.84f, 0.52f, 1.0f});
+	InitializeGauge(gauges_[3], -0.21f, "焦げ度", {1.0f, 0.48f, 0.48f, 1.0f});
 }
 
-void CookingStatusUI::Update(const Vector3& wokBasePosition, const Vector3& cameraPosition, const FriedRiceScores& scores, bool isVisible) {
+void CookingStatusUI::Update(const Vector3& wokBasePosition, const Vector3& cameraPosition, const CookingParameters& parameters, bool isVisible) {
 	isVisible_ = isVisible;
 	uiWorld_.SetVisible(canvas_, isVisible_);
 	if (isVisible_) {
 		UpdatePanelTransform(wokBasePosition, cameraPosition);
-		UpdateGauge(gauges_[0], scores.heat);
-		UpdateGauge(gauges_[1], scores.fluffiness);
-		UpdateGauge(gauges_[2], scores.burnt);
+		UpdateGauge(gauges_[0], parameters.fluffiness);
+		UpdateGauge(gauges_[1], parameters.umami);
+		UpdateGauge(gauges_[2], parameters.volume);
+		UpdateGauge(gauges_[3], parameters.burnt);
 	}
 	uiWorld_.Update({.isCursorEnabled = false});
 }
@@ -143,17 +145,18 @@ void CookingStatusUI::DrawImGuiDebug(const Vector3& cameraToBasePanel, float def
 }
 #endif
 
-void CookingStatusUI::InitializeGauge(Gauge& gauge, float x, const char* name, const Vector4& color) {
-	gauge.x = x;
-	AddPanel({x, kGaugeBottom + kGaugeHeight * 0.5f, -0.018f}, {kGaugeWidth, kGaugeHeight}, {0.12f, 0.18f, 0.28f, 1.0f});
-	gauge.fill = AddPanel({x, kGaugeBottom + kGaugeHeight * 0.5f, kFillDepth}, {kGaugeFillWidth, kGaugeHeight}, color);
+void CookingStatusUI::InitializeGauge(Gauge& gauge, float y, const char* name, const Vector4& color) {
+	gauge.y = y;
+	const float centerX = kGaugeStartX + kGaugeWidth * 0.5f;
+	AddPanel({centerX, y, -0.018f}, {kGaugeWidth, kGaugeHeight}, {0.12f, 0.18f, 0.28f, 1.0f});
+	gauge.fill = AddPanel({centerX, y, kFillDepth}, {kGaugeWidth, kGaugeFillHeight}, color);
 	uiWorld_.SetVisible(gauge.fill, false);
-	gauge.valueLabelIndex = AddLabel({x, -0.31f, 0.0f}, "0", kTextColor, 0.0032f);
-	AddLabel({x, -0.43f, 0.0f}, name, color, 0.0023f);
+	gauge.valueLabelIndex = AddLabel({0.51f, y, 0.0f}, "0", kTextColor, 0.0028f);
+	AddLabel({-0.41f, y, 0.0f}, name, color, 0.0021f);
 }
 
-void CookingStatusUI::UpdateGauge(Gauge& gauge, int value) {
-	const int clampedValue = std::clamp(value, 0, FriedRiceScores::kMaxValue);
+void CookingStatusUI::UpdateGauge(Gauge& gauge, float value) {
+	const int clampedValue = std::clamp(static_cast<int>(std::round(value)), 0, kGaugeMaxValue);
 	if (gauge.value == clampedValue) {
 		return;
 	}
@@ -162,11 +165,11 @@ void CookingStatusUI::UpdateGauge(Gauge& gauge, int value) {
 	labels_[gauge.valueLabelIndex].text = std::to_string(clampedValue);
 	uiWorld_.SetVisible(gauge.fill, clampedValue > 0);
 	if (clampedValue > 0) {
-		// 棒の下端を固定し、評価値に応じて上へ伸ばす
-		const float height = kGaugeHeight * static_cast<float>(clampedValue) / FriedRiceScores::kMaxValue;
+		// ゲージの左端を固定し、評価値に応じて右へ伸ばす
+		const float width = kGaugeWidth * static_cast<float>(clampedValue) / kGaugeMaxValue;
 		uiWorld_.SetTransform3D(gauge.fill, {
-			.position = {gauge.x, kGaugeBottom + height * 0.5f, kFillDepth},
-			.size = {kGaugeFillWidth, height},
+			.position = {kGaugeStartX + width * 0.5f, gauge.y, kFillDepth},
+			.size = {width, kGaugeFillHeight},
 		});
 	}
 }

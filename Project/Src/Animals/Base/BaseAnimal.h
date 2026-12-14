@@ -137,6 +137,7 @@ protected:
 	LGF::Vector3 rotate_;
 
 	float moveSpeed_ = 0.0f;
+	const float kMoveSpeedScale_ = 0.2f; // 通常移動で使う速度倍率
 
 	LGF::Vector3 chaHanPosition_;//炒飯の位置
 	LGF::Vector3 playerPosition_;//プレイヤーの位置

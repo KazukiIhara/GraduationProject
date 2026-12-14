@@ -53,5 +53,4 @@ void CookingFriedRice::Reset() {
 	riceAmount_ = 0.0f;
 	ingredients_.clear();
 	state_ = FriedRiceState::NotStarted;
-	scores_ = {};
 }

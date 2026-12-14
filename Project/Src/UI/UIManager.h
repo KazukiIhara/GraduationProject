@@ -6,6 +6,7 @@
 #include "OperationCook/OperationCookUI.h"
 #include "CookingStatus/CookingStatusUI.h"
 #include "CanTalk/CanTalkUI.h"
+#include "InventoryUI.h"
 
 #include <memory>
 
@@ -22,7 +23,7 @@ public:
 
 	void Initialize();
 	void Update();
-	void UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const FriedRiceScores& scores, bool isVisible);
+	void UpdateCookingStatus(const LGF::Vector3& wokBasePosition, const LGF::Vector3& cameraPosition, const CookingParameters& parameters, bool isVisible);
 	void Draw() const;
 
 	ReticleUI* GetReticleUI() const { return reticleUI_.get(); }
@@ -45,5 +46,6 @@ private:
 	std::unique_ptr<OperationCookUI> operationCookUI_;
 	std::unique_ptr<CookingStatusUI> cookingStatusUI_;
 	std::unique_ptr<CanTalkUI> canTalkUI_;
+	std::unique_ptr<InventoryUI> inventoryUI_;
 };
 

@@ -38,7 +38,10 @@ public:
 	void FinishCooking();
 
 	bool IsStoveActive() const { return heatSource_.IsActive(); }
-	bool HasCompletedDish() const;
+	// 盛り付け後、プレイヤーが審査員に渡せる皿を持っているか
+	bool HasCompletedDish() const { return hasCompletedDish_; }
+	const CookingParameters::JudgeEvaluation& GetCompletedDishEvaluation() const { return completedDishEvaluation_; }
+	void HandOverCompletedDish() { hasCompletedDish_ = false; }
 
 	/// <summary>
 	/// 毎フレームの調理更新処理（ステートベース：調理モード・鍋振り・炒め入力で更新）
@@ -373,6 +376,8 @@ private:
 	// =========================================================
 
 	CookingParameters parameters_;
+	CookingParameters::JudgeEvaluation completedDishEvaluation_{};
+	bool hasCompletedDish_ = false;
 	HeatSource heatSource_;
 	CookingTuningConfig config_;
 

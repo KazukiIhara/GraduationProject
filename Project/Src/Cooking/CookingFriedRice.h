@@ -32,15 +32,6 @@ struct IngredientData
 	float amount = 0.0f;
 };
 
-// 炒飯の評価値（各項目 0 ～ 1000）
-struct FriedRiceScores
-{
-	static constexpr int kMaxValue = 1000;
-	int heat = 0;
-	int fluffiness = 0;
-	int burnt = 0;
-};
-
 // =========================================================
 // 調理中の炒飯クラス
 // =========================================================
@@ -72,7 +63,6 @@ public:
 	/// 現在の調理状態を取得
 	/// </summary>
 	FriedRiceState GetState() const;
-	const FriedRiceScores& GetScores() const { return scores_; }
 
 	/// <summary>
 	/// 調理状態を設定
@@ -88,5 +78,4 @@ private:
 	float riceAmount_ = 0.0f; // 現在の米の量（g）
 	std::vector<IngredientData> ingredients_; // 投入された食材
 	FriedRiceState state_ = FriedRiceState::NotStarted; // 現在の調理状態
-	FriedRiceScores scores_{};
 };

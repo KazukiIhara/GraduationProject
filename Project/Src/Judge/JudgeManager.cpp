@@ -7,19 +7,18 @@ JudgeManager::JudgeManager() {
 }
 
 void JudgeManager::Update(const Player* player, const LGF::DebugCamera3D& camera, CookingSystem* cookingSystem) {
-	// 各インスタンスの更新
-	judgeMan_->Update(player, camera);
-
-	// 評価結果の更新 (評価結果→JudgeManインスタンス)
-	if (cookingSystem && cookingSystem->GetParameters().riceAmount > 0.0f) {
-		latestEvaluation_ = cookingSystem->GetCurrentEvaluation();
-		judgeMan_->SetEvaluationGrade(latestEvaluation_.grade);
-	}
-	else {
-		latestEvaluation_ = {};
+	// 完成した皿を持っている場合だけ試食へ進める
+	const bool hasCompletedDish = cookingSystem && cookingSystem->HasCompletedDish();
+	if (hasCompletedDish) {
+		judgeMan_->SetEvaluationGrade(cookingSystem->GetCompletedDishEvaluation().grade);
+	} else {
 		judgeMan_->SetEvaluationGrade(CookingParameters::JudgeGrade::None);
 	}
-	
+
+	if (judgeMan_->Update(player, camera) && hasCompletedDish) {
+		latestEvaluation_ = cookingSystem->GetCompletedDishEvaluation();
+		cookingSystem->HandOverCompletedDish();
+	}
 }
 
 void JudgeManager::Draw() const {

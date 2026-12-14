@@ -90,9 +90,16 @@ void Ladle::Update(bool isCookingMode, bool canStir, const Wok& wok) {
 	// コントローラー入力操作（仮実装のため一時的にコメントアウト）
 	/*ControllerInput();*/
 
+	const auto xboxController = XboxController::Get();
+	const bool isXboxRightTriggerPressed = xboxController.has_value() &&
+		xboxController->RightTrigger() >= kXboxTriggerThreshold;
+	const bool isXboxRightTriggerTriggered = isXboxRightTriggerPressed && !wasXboxRightTriggerPressed_;
+	// 調理中も押下状態を覚えておき、RTを押したまま移動に戻ったときの誤発動を防ぐ
+	wasXboxRightTriggerPressed_ = isXboxRightTriggerPressed;
+
 	// 攻撃入力とモーション更新
 	if (canAttack_) {
-		AttackInput();
+		AttackInput(isXboxRightTriggerTriggered);
 	}
 	if (isCookingMode) {
 		isAttacking_ = false;
@@ -107,7 +114,7 @@ void Ladle::Update(bool isCookingMode, bool canStir, const Wok& wok) {
 	Vector3 targetPos = basePosition_;
 	Vector3 targetRot = baseRotation_;
 
-	const bool isStirring = canStir && IsStirInputPressed();
+	const bool isStirring = canStir && IsStirInputPressed(isXboxRightTriggerPressed);
 	if (isStirring) {
 		const LadleParameters& parameters = GetLadleParameters();
 		stirAngle_ = std::fmod(
@@ -259,8 +266,8 @@ void Ladle::ControllerInput() {
 		kMaxForwardLimit);
 }
 
-void Ladle::AttackInput() { 
-	bool isAttackTriggered = false;
+void Ladle::AttackInput(bool isXboxRightTriggerTriggered) {
+	bool isAttackTriggered = isXboxRightTriggerTriggered;
 
 	// 左クリック
 	if (Mouse::Left.Trigger()) {
@@ -312,13 +319,11 @@ void Ladle::UpdateAttack(float dt) {
 	}
 }
 
-bool Ladle::IsStirInputPressed() const {
+bool Ladle::IsStirInputPressed(bool isXboxRightTriggerPressed) const {
 	const auto rightJoyCon = JoyCon::Right();
-	const auto xboxController = XboxController::Get();
-	return Mouse::Left.Press() ||
+	return isXboxRightTriggerPressed || Mouse::Left.Press() ||
 		(rightJoyCon.has_value() && rightJoyCon->IsConnected() &&
-			rightJoyCon->Button(GamepadButtonCode::RightShoulder).Press()) ||
-		(xboxController.has_value() && xboxController->RightTrigger() >= kXboxTriggerThreshold);
+			rightJoyCon->Button(GamepadButtonCode::RightShoulder).Press());
 }
 
 Collision::Sphere Ladle::GetTipSphere() const {

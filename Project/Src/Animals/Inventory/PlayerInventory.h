@@ -26,6 +26,12 @@ public:
 	/// </summary>
 	bool IsAddTheFoodInTheCharHan(const std::string& foodName);
 
+	/// <summary>
+	/// getter_拾った具材の数
+	/// </summary>
+	/// <param name="foodName">知りたい具材数</param>
+	/// <returns>現在の拾った具材数</returns>
+	const uint16_t GetFoodCount(const std::string& foodName);
 
 private:
 

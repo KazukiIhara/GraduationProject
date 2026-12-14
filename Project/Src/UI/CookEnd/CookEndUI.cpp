@@ -20,9 +20,9 @@ void CookEndUI::Update() {
 	assert(cookingSystem_ && "調理システムが取得されていません");
 	isDisplay_ = player_->IsCookingMode();
 	if (cookingSystem_->IsStoveActive()) {
-		text_ = "Xで消火";
+		text_ = "Xで消火・盛り付け";
 	} else if (cookingSystem_->HasCompletedDish()) {
-		text_ = "完成　Xで次の調理";
+		text_ = "完成　Aで離れて審査員へ　Xで作り直す";
 	} else {
 		text_ = "Xで点火";
 	}

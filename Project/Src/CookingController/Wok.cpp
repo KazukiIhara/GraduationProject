@@ -15,8 +15,8 @@ using namespace LGF;
 namespace {
 
 	constexpr const char* kWokParameterFilePath = "../Assets/Parameters/Wok.json";
-	constexpr float kLiftHeight = 0.5f;
-	constexpr float kTiltAngle = 0.4f;
+	constexpr float kLiftHeight = 0.32f; // 鍋振りで持ち上げる高さ
+	constexpr float kTiltAngle = 0.25f; // 鍋振りの最大傾き（ラジアン）
 	constexpr float kXboxTriggerThreshold = 0.5f;
 
 	struct WokParameters {

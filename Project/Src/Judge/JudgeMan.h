@@ -39,9 +39,9 @@ public:
 	JudgeMan();
 
 	/// <summary>
-	/// 更新処理
+	/// 更新処理。完成した皿を受け取ったフレームは true を返す
 	/// </summary>
-	void Update(const Player* player, const LGF::DebugCamera3D& camera);
+	bool Update(const Player* player, const LGF::DebugCamera3D& camera);
 
 	/// <summary>
 	/// 描画処理
@@ -99,6 +99,7 @@ private:
 	const float talkDistance_ = 10.0f; // プレイヤーとの会話距離
 
 	bool isNearJudgeMan_ = false; // 審査員の範囲内にいるか
+	bool wasCookingMode_ = false; // 前フレームの調理モード
 
 	const float tastingTime_ = 2.0f; // 試食時間
 	float tastingTimer_ = 0.0f; // 試食タイマー

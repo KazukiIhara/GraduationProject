@@ -69,6 +69,8 @@ void CookingSystem::Reset()
 	}
 
 	parameters_ = CookingParameters{};
+	completedDishEvaluation_ = {};
+	hasCompletedDish_ = false;
 	parameters_.fluffiness = 0.0f;
 	parameters_.aroma = 0.0f;
 	parameters_.volume = 0.0f; // volume は米の量から算出（初期値は0）
@@ -128,12 +130,16 @@ void CookingSystem::FinishCooking() {
 
 	heatSource_.Extinguish();
 	isHeating_ = false;
-	const bool hasRice = boundFriedRice_->GetRiceAmount() > 0.0f;
-	boundFriedRice_->SetState(hasRice ? FriedRiceState::Completed : FriedRiceState::NotStarted);
-}
+	if (boundFriedRice_->GetRiceAmount() <= 0.0f) {
+		boundFriedRice_->SetState(FriedRiceState::NotStarted);
+		return;
+	}
 
-bool CookingSystem::HasCompletedDish() const {
-	return boundFriedRice_ && boundFriedRice_->GetState() == FriedRiceState::Completed;
+	// 投入直後に消火しても最後に入れた米と具材を評価に反映する
+	SyncWithFriedRice(*boundFriedRice_);
+	completedDishEvaluation_ = GetCurrentEvaluation();
+	hasCompletedDish_ = true;
+	boundFriedRice_->SetState(FriedRiceState::Completed);
 }
 
 void CookingSystem::Update(
@@ -205,7 +211,7 @@ void CookingSystem::Update(
 	prevAromaLevel_ = currentAromaLevel;
 
 	// 5. 調理状態（FriedRiceState）の更新と同期
-	if (boundFriedRice_) {
+	if (boundFriedRice_ && boundFriedRice_->GetState() != FriedRiceState::Completed) {
 		if (parameters_.burnt >= config_.judge.burntFailThreshold) {
 			boundFriedRice_->SetState(FriedRiceState::Burned);
 		} else if (boundFriedRice_->GetState() == FriedRiceState::NotStarted && parameters_.riceAmount > 0.0f) {
@@ -766,8 +772,11 @@ void CookingSystem::UpdateVFX(float deltaTime)
 		effectWorld_.Stop(stoveFireHandle_);
 	}
 
+	// 盛り付けた後は空になった鍋から湯気と煙を出さない
+	const bool isPlated = boundFriedRice_ && boundFriedRice_->GetState() == FriedRiceState::Completed;
+
 	// 2. 鍋から立ち上る白い湯気（CookingSteam.efkefc）
-	float targetSteam = GetSteamIntensity();
+	float targetSteam = isPlated ? 0.0f : GetSteamIntensity();
 	// 水分が切れた時・温度が下がった時も一瞬で消えず、余韻を残して滑らかにフェードアウト（立ち上がりは速く、消える時はゆっくり）
 	float steamFadeSpeed = (targetSteam < currentSteamIntensity_) ? 1.8f : 5.0f;
 	currentSteamIntensity_ += (targetSteam - currentSteamIntensity_) * std::clamp(deltaTime * steamFadeSpeed, 0.0f, 1.0f);
@@ -788,7 +797,7 @@ void CookingSystem::UpdateVFX(float deltaTime)
 	}
 
 	// 3. 焦げ警告・焦げ黒煙（CookingSmoke.efkefc）
-	float smoke = GetSmokeIntensity();
+	float smoke = isPlated ? 0.0f : GetSmokeIntensity();
 	if (smoke > 0.05f && smokeEffect_.IsValid() && config_.vfxSmokeScale > 0.01f) {
 		float s = config_.vfxSmokeScale * (0.55f + 0.65f * smoke);
 		LGF::Transform3D tf{

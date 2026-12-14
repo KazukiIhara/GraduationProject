@@ -25,7 +25,7 @@ private:
 
 	bool isDisplay_ = false; // 表示状態
 
-	const std::string_view text_ = "Cキーで会話"; // 表示テキスト
+	const std::string_view text_ = "Aで会話"; // 表示テキスト
 	const LGF::Vector2 kBasePosition = { 1280.0f * 0.5f, 720.0f * 0.5f + 100.0f }; // 基準位置
 
 

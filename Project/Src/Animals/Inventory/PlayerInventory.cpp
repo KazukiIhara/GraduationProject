@@ -81,3 +81,15 @@ bool PlayerInventory::IsAddTheFoodInTheCharHan(const std::string& foodName) {
 	// true 炒飯に具材を入れた / false 何もない or 具材を持っていない
 	return isHaveFood_;
 }
+
+const uint16_t PlayerInventory::GetFoodCount(const std::string& foodName) {
+	uint16_t count = 0;
+	for (auto& food : pickUpFoods_) {
+		if (food.name == foodName) {
+			count++;
+		}
+	}
+	return count;
+}
+
+
