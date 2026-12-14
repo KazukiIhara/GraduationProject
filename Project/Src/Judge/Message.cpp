@@ -67,12 +67,14 @@ void Message::Draw() const {
 void Message::DrawImGuiDebug() {
 }
 
-void Message::RegisterConversationData(const std::vector<std::string_view>& conversationData, AdvanceType advanceType)
+void Message::RegisterConversationData(const std::vector<std::string_view>& conversationData, AdvanceType advanceType, LGF::Vector3 position)
 {
 	//会話データの登録
 	conversationData_ = conversationData;
 	//会話の進行方法の設定
 	advanceType_ = advanceType;
+	//メッセージの位置の設定
+	messagePosition_ = position;
 
 	//インデックスをリセット
 	currentConversationIndex_ = 0;

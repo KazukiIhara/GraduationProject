@@ -16,6 +16,8 @@ enum class AdvanceType
 /// </summary>
 class Message
 {
+private:
+
 public:
 	// =========================================================
 	// Public Methods
@@ -30,7 +32,7 @@ public:
 	void DrawImGuiDebug();
 
 	// 会話データの登録
-	void RegisterConversationData(const std::vector<std::string_view>& conversationData, AdvanceType advanceType = AdvanceType::Input);
+	void RegisterConversationData(const std::vector<std::string_view>& conversationData, AdvanceType advanceType = AdvanceType::Input, LGF::Vector3 position = kBasePosition);
 	// 会話次へ
 	bool Next();
 
@@ -47,7 +49,7 @@ private:
 	// Constants
 	// =========================================================
 
-	const LGF::Vector3 kBasePosition = { 8.0f, 7.0f, 9.0f };
+	inline static const LGF::Vector3 kBasePosition = { 8.0f, 7.0f, 9.0f };
 
 	// =========================================================
 	// Member Variables

@@ -140,13 +140,42 @@ void JudgeMan::Update(const Player* player, const LGF::DebugCamera3D& camera) {
 		// 試食中の処理
 		tastingTimer_ += (float)System::DeltaTime();
 
-		// 一旦アニメーションを終えたらIdle状態に戻す
+		// アニメーションを終えたらImpression状態にする
 		if (tastingTimer_ > tastingTime_) {
-			state_ = JudgeManState::Idle;
+			state_ = JudgeManState::JP_Impression;
 			// 感想用のアニメーションモデルに切り替える
-			modelAnimator_.Play("Idle", opt);
+			modelAnimator_.Play("Conversation", opt);
 			tastingTimer_ = 0.0f; // タイマーをリセット
+
+			// 感想会話をセット
+			std::string selectedGroup = "";
+			std::vector<std::string> group = { "rateS","rateA", "rateB", "rateC" };
+			selectedGroup = group[(int)(grade_)-1];
+			if (ConversationData::rating.count(selectedGroup))
+			{
+				message_->RegisterConversationData({ ConversationData::rating.at(selectedGroup) });
+			}
+			// メッセージを表示
+			message_->SetIsDisplay(true);
 		}
+	}
+	// 審査員がimpression状態のとき
+	else if (state_ == JudgeManState::JP_Impression) {
+		// 会話を進める処理
+		if (isTalkTriggered) {
+			if (!message_->Next()) {
+				// 会話が終了した場合、審査員の状態をUI表示に切り替える
+				state_ = JudgeManState::JP_UIDisplay;
+				// アニメーションを切り替える
+				modelAnimator_.Play("Idle", opt);
+				// メッセージを非表示にする
+				message_->SetIsDisplay(false);
+			}
+		}
+	}
+	// 審査員がUI表示状態のとき
+	else if (state_ == JudgeManState::JP_UIDisplay) {
+		
 	}
 
 
