@@ -50,6 +50,8 @@ void BaseAnimal::Init(const std::string& name, const LGF::Vector3& spownPos) {
 
 
 	attackAreaColliderHandle_ = CollisionManager::GetInstance()->AddCollider(attackAreaCollisionAABB, attackAreaOptions);
+
+	attackRadius_ = *document.Get<float>("search_range");
 }
 
 void BaseAnimal::Update() {
@@ -118,6 +120,7 @@ void BaseAnimal::Draw() {
 	if (stateOpt.has_value()) {
 		if (std::holds_alternative<LGF::Collision::AABB>(stateOpt->shape)) {
 			DebugDraw::DrawAABB(std::get<LGF::Collision::AABB>(stateOpt->shape), { 0.0f, 1.0f, 0.0f, 1.0f });
+			DebugDraw::DrawSphere(position_, attackRadius_, { 1,0,1,1 });//これは体ではなく索敵範囲
 		}
 	}
 #endif

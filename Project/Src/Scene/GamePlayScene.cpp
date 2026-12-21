@@ -82,16 +82,21 @@ GamePlayScene::GamePlayScene(const InitData& init)
 	collisionManager->RegisterTag("Solid");             // 固体（プレイヤーとの押し戻しを行うオブジェクト）
 	collisionManager->RegisterTag("InteractionSensor"); // インタラクト用センサー（プレイヤーの中華レンジ周辺でのモード切替用）
 	
-	collisionManager->RegisterTag("Rabbit_body");       // 兎の体
-	collisionManager->RegisterTag("Rabbit_attackArea"); // 兎の攻撃判定
-	collisionManager->RegisterTag("Boar_body");         // 猪の体
-	collisionManager->RegisterTag("Boar_attackArea");   // 猪の攻撃判定
-	collisionManager->RegisterTag("Deer_body");         // 鹿の体
-	collisionManager->RegisterTag("Deer_attackArea");   // 鹿の攻撃判定
+	collisionManager->RegisterTag("Rabbit_body");          // 兎の体
+	collisionManager->RegisterTag("Boar_body");            // 猪の体
+	collisionManager->RegisterTag("Deer_body");            // 鹿の体
 
-	collisionManager->RegisterTag("BoarMeet");   // 猪の攻撃判定
-	collisionManager->RegisterTag("DeerMeet");         // 鹿の体
-	collisionManager->RegisterTag("RabbitMeet");   // 鹿の攻撃判定
+	collisionManager->RegisterTag("Rabbit_attackArea");    // 兎の攻撃判定
+	collisionManager->RegisterTag("Boar_attackArea");      // 猪の攻撃判定
+	collisionManager->RegisterTag("Deer_attackArea");      // 鹿の攻撃判定
+
+	collisionManager->RegisterTag("Rabbit_searchArea"); // 兎の攻撃モード判定
+	collisionManager->RegisterTag("Deer_searchArea");   // 鹿の攻撃モード判定
+	collisionManager->RegisterTag("Boar_searchArea");   // 鹿の攻撃モード判定
+
+	collisionManager->RegisterTag("BoarMeet");             // 猪肉
+	collisionManager->RegisterTag("DeerMeet");             // 鹿肉
+	collisionManager->RegisterTag("RabbitMeet");           // 鹿肉
 
 	player_ = std::make_unique<Player>(physicsWorld2_); // 炒飯と判定を取らないほうのワールドに設定（ステージオブジェクトなど）
 
@@ -331,8 +336,6 @@ void GamePlayScene::Update() {
 
 		// 攻撃開始時にヒットしていればダメージを与える
 		if (isTargetLocked && cookingController_->GetLadle().JustStartedAttack()) {
-			spawnAnimals_->DamageAnimalByCollider(hitOpt->collider);
-
 			bool hitAnimal = false;
 			if (hitOpt.has_value()) {
 				hitAnimal = spawnAnimals_->DamageAnimalByCollider(hitOpt->collider);

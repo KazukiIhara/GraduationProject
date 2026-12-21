@@ -29,7 +29,7 @@ void Deer::Attack(Target target) {
 		}
 		else if (attackTime_ >= 0.5f) {
 			//攻撃 噛みつく
-			attackPoint_ = position_ + LGF::Math::Normalize(bitePoint_) * moveSpeed_;//一歩先を攻撃
+			attackPoint_ = position_ + LGF::Math::Normalize(bitePoint_) * attackRadius_;//一歩先を攻撃
 		}
 	}
 	else {

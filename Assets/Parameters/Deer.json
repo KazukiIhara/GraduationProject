@@ -26,5 +26,9 @@
   "name": {
     "type": "String",
     "value": "Deer.gltf"
+  },
+  "search_range": {
+    "type": "Float",
+    "value": 4.0
   }
 }

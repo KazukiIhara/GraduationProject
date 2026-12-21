@@ -137,14 +137,14 @@ protected:
 	LGF::Vector3 rotate_;
 
 	float moveSpeed_ = 0.0f;
-	const float kMoveSpeedScale_ = 0.2f; // 通常移動で使う速度倍率
+	const float kMoveSpeedScale_ = 1.0f; // 通常移動で使う速度倍率
 
 	LGF::Vector3 chaHanPosition_;//炒飯の位置
 	LGF::Vector3 playerPosition_;//プレイヤーの位置
 
 	int32_t hp_ = 500;//体力
 
-	float attackRadius_ = 3.0f;//範囲に入ったら攻撃する
+	float attackRadius_ = 0.0f;//範囲に入ったら攻撃する
 
 	float deadAnimationTime_ = 0.0f;
 	const float kDeadAnimationMaxTime_ = 2.0f;
@@ -158,7 +158,7 @@ protected:
 
 	LGF::Collision::ColliderHandle bodyColliderHandle_;// 動物自体
 	LGF::Collision::ColliderHandle attackAreaColliderHandle_;// 攻撃範囲
-	
+
 	
 	LGF::Vector3 attackPoint_ = AppMath::InvisiblePlace();
 

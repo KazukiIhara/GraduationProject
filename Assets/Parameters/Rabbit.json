@@ -26,5 +26,9 @@
   "name": {
     "type": "String",
     "value": "Rabbit.gltf"
+  },
+  "search_range": {
+    "type": "Float",
+    "value": 8.0
   }
 }

@@ -33,6 +33,9 @@ private:
 	LGF::Vector3 halfPoint;//中間
 	LGF::Vector3 endPoint;//終点
 
+	bool isAttackBack_ = false;// 攻撃して戻る
+	const float kGroundPos_ = 1.0f;//地面
+
 	const LGF::Vector3 kCollisionMin = { -0.5f,-2.5f,-0.5f };
 	const LGF::Vector3 kCollisionMax = { 0.5f,2.5f,0.5f };
 };
