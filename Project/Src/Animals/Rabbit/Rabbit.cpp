@@ -14,6 +14,7 @@ void Rabbit::Move() {
 	LGF::Vector3 differenceCharHan = chaHanPosition_ - position_;//ターゲットと現在位置の差分ベクトル
 	
 	if (jumpTimer_ <= 0.0f) {
+		position_.y = kGroundPos_;
 		startPoint = position_;
 		const float jumpDistance = moveSpeed_ * kMoveSpeedScale_;
 		endPoint = startPoint + Math::Normalize(differenceCharHan) * jumpDistance;
@@ -23,8 +24,7 @@ void Rabbit::Move() {
 	}
 	jumpTimer_ += (float)LGF::System::DeltaTime();
 
-	Vector3 p0p1 = AppMath::Lerp(startPoint, halfPoint, jumpTimer_);
-		
+	Vector3 p0p1 = AppMath::Lerp(startPoint, halfPoint, jumpTimer_);	
 	Vector3 p1p2 = AppMath::Lerp(halfPoint, endPoint, jumpTimer_);
 		
 	//進む
@@ -56,31 +56,46 @@ void Rabbit::Attack(Target target) {
 			break;
 		}
 		//攻撃 キック
-		if (jumpTimer_ <= 0.0f) {
+		if (jumpTimer_ <= 0.0f && !isAttackBack_) {
 			startPoint = position_;
-			halfPoint = position_ + Math::Normalize(difference);
-			halfPoint.y = kJumpCurvePointY_;
-			endPoint = position_ + (Math::Normalize(difference) * moveSpeed_);
+			halfPoint = position_ + Math::Normalize(difference) * attackRadius_ * 0.5f;//最大リーチの半分
+			halfPoint.y = kJumpCurvePointY_;//上に飛ぶ
+			endPoint = position_ + Math::Normalize(difference) * attackRadius_;
 			animator_.Play("Walk");
 		}
 
 		jumpTimer_ += (float)LGF::System::DeltaTime();
+		Vector3 p0p1;
+		Vector3 p1p2;
 
-		Vector3 p0p1 = AppMath::Lerp(startPoint, halfPoint, jumpTimer_);
-		Vector3 p1p2 = AppMath::Lerp(halfPoint, endPoint, jumpTimer_);
+		if (isAttackBack_) {
+			p0p1 = AppMath::Lerp(endPoint, halfPoint, jumpTimer_);
+			p1p2 = AppMath::Lerp(halfPoint, startPoint, jumpTimer_);
+		}
+		else {
+			p0p1 = AppMath::Lerp(startPoint, halfPoint, jumpTimer_);
+			p1p2 = AppMath::Lerp(halfPoint, endPoint, jumpTimer_);
+		}
 
 		position_ = AppMath::Lerp(p0p1, p1p2, jumpTimer_);//ベクトル正規化、スピードに合わせ移動
 		attackPoint_ = position_;
 
 		if (jumpTimer_ >= kJumpTimeFinish_) {
-			jumpTimer_ = 0.0f;
-			jumpDelayTimer_ = 0.0f;
-			AttackFinishCommon();
+			if (isAttackBack_) {
+				jumpTimer_ = 0.0f;
+				jumpDelayTimer_ = 0.0f;
+				isAttackBack_ = false;
+				AttackFinishCommon();//攻撃終了
+			}
+			else {
+				jumpTimer_ = 0.0f;
+				isAttackBack_ = true;
+			}
 		}
 	}
 	else {
 		jumpTimer_ = 0.0f;
-		position_.y = 2.0f;
+		position_.y = kGroundPos_;
 		if (animator_.IsPlaying()) {
 			animator_.Play("Walk");
 		}

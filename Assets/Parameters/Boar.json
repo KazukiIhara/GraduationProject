@@ -26,5 +26,9 @@
   "name": {
     "type": "String",
     "value": "Boar.gltf"
+  },
+  "search_range": {
+    "type": "Float",
+    "value": 10.0
   }
 }
